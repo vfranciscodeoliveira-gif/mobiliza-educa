@@ -1,5 +1,5 @@
-const CACHE='zona-azul-v6';
-const CORE=['./index.html','./app.js?v=6','./pontos.json?v=6','./qr.svg','./placas.json?v=6','./manifest.webmanifest'];
+const CACHE='zona-azul-v7';
+const CORE=['./index.html','./app.js?v=7','./pontos.json?v=6','./qr.svg','./placas.json?v=6','./manifest.webmanifest'];
 self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(CACHE);await c.addAll(CORE.map(url=>new Request(url,{cache:'reload'})));await self.skipWaiting()})()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('zona-azul-')&&k!==CACHE)await caches.delete(k);await self.clients.claim()})()));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url),scope=new URL(self.registration.scope);
