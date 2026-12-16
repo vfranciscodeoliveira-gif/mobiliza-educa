@@ -21,8 +21,11 @@
       "quadras": [
         "B"
       ],
-      "lat": null,
-      "lng": null
+      "lat": -22.1214696,
+      "lng": -51.3856297,
+      "validacao": "coordenada do endereço ou estabelecimento",
+      "fonteCoordenadas": "Google Maps — link fornecido",
+      "aproximado": false
     },
     {
       "id": 3,
@@ -32,8 +35,11 @@
         "C",
         "H"
       ],
-      "lat": null,
-      "lng": null
+      "lat": -22.1225223,
+      "lng": -51.3859294,
+      "validacao": "coordenada do endereço ou estabelecimento",
+      "fonteCoordenadas": "Google Maps — link fornecido",
+      "aproximado": false
     },
     {
       "id": 4,
@@ -43,8 +49,11 @@
         "C",
         "D"
       ],
-      "lat": null,
-      "lng": null
+      "lat": -22.1227264,
+      "lng": -51.3850365,
+      "validacao": "conferido manualmente pelo responsável",
+      "fonteCoordenadas": "Cadastro enviado pelo responsável",
+      "aproximado": false
     },
     {
       "id": 5,
@@ -54,8 +63,11 @@
         "D",
         "I"
       ],
-      "lat": null,
-      "lng": null
+      "lat": -22.1232578,
+      "lng": -51.3844793,
+      "validacao": "aproximado — Street View",
+      "fonteCoordenadas": "Google Street View — posição da câmera",
+      "aproximado": true
     },
     {
       "id": 6,
@@ -65,8 +77,11 @@
         "D",
         "I"
       ],
-      "lat": null,
-      "lng": null
+      "lat": -22.1232178,
+      "lng": -51.3845659,
+      "validacao": "aproximado — Street View",
+      "fonteCoordenadas": "Google Street View — posição da câmera",
+      "aproximado": true
     },
     {
       "id": 7,
@@ -76,8 +91,11 @@
         "D",
         "I"
       ],
-      "lat": null,
-      "lng": null
+      "lat": -22.1228873,
+      "lng": -51.3852742,
+      "validacao": "aproximado — Street View",
+      "fonteCoordenadas": "Google Street View — posição da câmera",
+      "aproximado": true
     },
     {
       "id": 8,
@@ -86,8 +104,11 @@
       "quadras": [
         "E"
       ],
-      "lat": null,
-      "lng": null
+      "lat": -22.123382,
+      "lng": -51.3840506,
+      "validacao": "coordenada do endereço ou estabelecimento",
+      "fonteCoordenadas": "Google Maps — link fornecido",
+      "aproximado": false
     },
     {
       "id": 9,
@@ -97,8 +118,11 @@
         "F",
         "G"
       ],
-      "lat": null,
-      "lng": null
+      "lat": -22.12225,
+      "lng": -51.3870129,
+      "validacao": "conferido manualmente pelo responsável",
+      "fonteCoordenadas": "Cadastro enviado pelo responsável",
+      "aproximado": false
     },
     {
       "id": 10,
@@ -108,8 +132,11 @@
         "F",
         "G"
       ],
-      "lat": null,
-      "lng": null
+      "lat": -22.1223842,
+      "lng": -51.3869753,
+      "validacao": "conferido manualmente pelo responsável",
+      "fonteCoordenadas": "Cadastro enviado pelo responsável",
+      "aproximado": false
     },
     {
       "id": 11,
@@ -119,8 +146,11 @@
         "G",
         "H"
       ],
-      "lat": null,
-      "lng": null
+      "lat": -22.1226028,
+      "lng": -51.3861734,
+      "validacao": "conferido manualmente pelo responsável",
+      "fonteCoordenadas": "Cadastro enviado pelo responsável",
+      "aproximado": false
     },
     {
       "id": 12,
@@ -130,8 +160,11 @@
         "G",
         "H"
       ],
-      "lat": null,
-      "lng": null
+      "lat": -22.1226679,
+      "lng": -51.3862915,
+      "validacao": "conferido manualmente pelo responsável",
+      "fonteCoordenadas": "Cadastro enviado pelo responsável",
+      "aproximado": false
     },
     {
       "id": 13,
@@ -141,8 +174,11 @@
         "I",
         "J"
       ],
-      "lat": null,
-      "lng": null
+      "lat": -22.1234722,
+      "lng": -51.3844631,
+      "validacao": "conferido manualmente pelo responsável",
+      "fonteCoordenadas": "Cadastro enviado pelo responsável",
+      "aproximado": false
     },
     {
       "id": 14,
@@ -152,8 +188,11 @@
         "I",
         "J"
       ],
-      "lat": null,
-      "lng": null
+      "lat": -22.1233309,
+      "lng": -51.3842475,
+      "validacao": "conferido manualmente pelo responsável",
+      "fonteCoordenadas": "Cadastro enviado pelo responsável",
+      "aproximado": false
     },
     {
       "id": 15,
@@ -162,8 +201,11 @@
       "quadras": [
         "J"
       ],
-      "lat": null,
-      "lng": null
+      "lat": -22.1233192,
+      "lng": -51.3832316,
+      "validacao": "conferido manualmente pelo responsável",
+      "fonteCoordenadas": "Cadastro enviado pelo responsável",
+      "aproximado": false
     },
     {
       "id": 16,
@@ -173,8 +215,11 @@
         "K",
         "L"
       ],
-      "lat": null,
-      "lng": null
+      "lat": -22.1235371,
+      "lng": -51.3876271,
+      "validacao": "conferido manualmente pelo responsável",
+      "fonteCoordenadas": "Cadastro enviado pelo responsável",
+      "aproximado": false
     },
     {
       "id": 17,
@@ -184,8 +229,11 @@
         "K",
         "P"
       ],
-      "lat": null,
-      "lng": null
+      "lat": -22.1237189,
+      "lng": -51.3880688,
+      "validacao": "conferido manualmente pelo responsável",
+      "fonteCoordenadas": "Cadastro enviado pelo responsável",
+      "aproximado": false
     },
     {
       "id": 18,
@@ -195,8 +243,11 @@
         "L",
         "Q"
       ],
-      "lat": null,
-      "lng": null
+      "lat": -22.1239848,
+      "lng": -51.3875138,
+      "validacao": "conferido manualmente pelo responsável",
+      "fonteCoordenadas": "Cadastro enviado pelo responsável",
+      "aproximado": false
     },
     {
       "id": 19,
@@ -206,8 +257,11 @@
         "L",
         "M"
       ],
-      "lat": null,
-      "lng": null
+      "lat": -22.1236197,
+      "lng": -51.3869038,
+      "validacao": "conferido manualmente pelo responsável",
+      "fonteCoordenadas": "Cadastro enviado pelo responsável",
+      "aproximado": false
     },
     {
       "id": 20,
@@ -217,8 +271,11 @@
         "M",
         "R"
       ],
-      "lat": null,
-      "lng": null
+      "lat": -22.1245484,
+      "lng": -51.3860956,
+      "validacao": "conferido manualmente pelo responsável",
+      "fonteCoordenadas": "Cadastro enviado pelo responsável",
+      "aproximado": false
     },
     {
       "id": 21,
@@ -228,8 +285,11 @@
         "M",
         "R"
       ],
-      "lat": null,
-      "lng": null
+      "lat": -22.1244439,
+      "lng": -51.3862075,
+      "validacao": "conferido manualmente pelo responsável",
+      "fonteCoordenadas": "Cadastro enviado pelo responsável",
+      "aproximado": false
     },
     {
       "id": 22,
@@ -239,8 +299,11 @@
         "M",
         "N"
       ],
-      "lat": null,
-      "lng": null
+      "lat": -22.1241076,
+      "lng": -51.3859024,
+      "validacao": "conferido manualmente pelo responsável",
+      "fonteCoordenadas": "Cadastro enviado pelo responsável",
+      "aproximado": false
     },
     {
       "id": 23,
@@ -250,8 +313,11 @@
         "N",
         "S"
       ],
-      "lat": null,
-      "lng": null
+      "lat": -22.1249211,
+      "lng": -51.3852641,
+      "validacao": "conferido manualmente pelo responsável",
+      "fonteCoordenadas": "Cadastro enviado pelo responsável",
+      "aproximado": false
     },
     {
       "id": 24,
@@ -261,8 +327,11 @@
         "N",
         "S"
       ],
-      "lat": null,
-      "lng": null
+      "lat": -22.1248356,
+      "lng": -51.3852961,
+      "validacao": "conferido manualmente pelo responsável",
+      "fonteCoordenadas": "Cadastro enviado pelo responsável",
+      "aproximado": false
     },
     {
       "id": 25,
@@ -271,8 +340,11 @@
       "quadras": [
         "N"
       ],
-      "lat": null,
-      "lng": null
+      "lat": -22.124383,
+      "lng": -51.3865083,
+      "validacao": "conferido manualmente pelo responsável",
+      "fonteCoordenadas": "Cadastro enviado pelo responsável",
+      "aproximado": false
     },
     {
       "id": 26,
@@ -282,8 +354,11 @@
         "O",
         "T"
       ],
-      "lat": null,
-      "lng": null
+      "lat": -22.1252509,
+      "lng": -51.3843776,
+      "validacao": "conferido manualmente pelo responsável",
+      "fonteCoordenadas": "Cadastro enviado pelo responsável",
+      "aproximado": false
     },
     {
       "id": 27,
@@ -293,8 +368,11 @@
         "O",
         "T"
       ],
-      "lat": null,
-      "lng": null
+      "lat": -22.1253646,
+      "lng": -51.3846086,
+      "validacao": "conferido manualmente pelo responsável",
+      "fonteCoordenadas": "Cadastro enviado pelo responsável",
+      "aproximado": false
     },
     {
       "id": 28,
@@ -304,8 +382,11 @@
         "O",
         "T"
       ],
-      "lat": null,
-      "lng": null
+      "lat": -22.1254355,
+      "lng": -51.38463,
+      "validacao": "conferido manualmente pelo responsável",
+      "fonteCoordenadas": "Cadastro enviado pelo responsável",
+      "aproximado": false
     },
     {
       "id": 29,
@@ -314,8 +395,11 @@
       "quadras": [
         "O"
       ],
-      "lat": null,
-      "lng": null
+      "lat": -22.1251205,
+      "lng": -51.3842926,
+      "validacao": "conferido manualmente pelo responsável",
+      "fonteCoordenadas": "Cadastro enviado pelo responsável",
+      "aproximado": false
     },
     {
       "id": 30,
@@ -325,8 +409,11 @@
         "Q",
         "R"
       ],
-      "lat": null,
-      "lng": null
+      "lat": -22.1248539,
+      "lng": -51.3872412,
+      "validacao": "conferido manualmente pelo responsável",
+      "fonteCoordenadas": "Cadastro enviado pelo responsável",
+      "aproximado": false
     },
     {
       "id": 31,
@@ -336,8 +423,11 @@
         "Q",
         "V"
       ],
-      "lat": null,
-      "lng": null
+      "lat": -22.1246916,
+      "lng": -51.3882104,
+      "validacao": "conferido manualmente pelo responsável",
+      "fonteCoordenadas": "Cadastro enviado pelo responsável",
+      "aproximado": false
     },
     {
       "id": 32,
@@ -347,8 +437,11 @@
         "R",
         "W"
       ],
-      "lat": null,
-      "lng": null
+      "lat": -22.1250059,
+      "lng": -51.3871087,
+      "validacao": "conferido manualmente pelo responsável",
+      "fonteCoordenadas": "Cadastro enviado pelo responsável",
+      "aproximado": false
     },
     {
       "id": 33,
@@ -358,8 +451,11 @@
         "S",
         "X"
       ],
-      "lat": null,
-      "lng": null
+      "lat": -22.1257529,
+      "lng": -51.3859257,
+      "validacao": "conferido manualmente pelo responsável",
+      "fonteCoordenadas": "Cadastro enviado pelo responsável",
+      "aproximado": false
     },
     {
       "id": 34,
@@ -369,8 +465,11 @@
         "S",
         "X"
       ],
-      "lat": null,
-      "lng": null
+      "lat": -22.1254074,
+      "lng": -51.3862825,
+      "validacao": "conferido manualmente pelo responsável",
+      "fonteCoordenadas": "Cadastro enviado pelo responsável",
+      "aproximado": false
     },
     {
       "id": 35,
@@ -380,8 +479,11 @@
         "S",
         "T"
       ],
-      "lat": null,
-      "lng": null
+      "lat": -22.125639,
+      "lng": -51.385702,
+      "validacao": "conferido manualmente pelo responsável",
+      "fonteCoordenadas": "Cadastro enviado pelo responsável",
+      "aproximado": false
     },
     {
       "id": 36,
@@ -391,8 +493,11 @@
         "T",
         "Y"
       ],
-      "lat": null,
-      "lng": null
+      "lat": -22.1259815,
+      "lng": -51.3854898,
+      "validacao": "conferido manualmente pelo responsável",
+      "fonteCoordenadas": "Cadastro enviado pelo responsável",
+      "aproximado": false
     },
     {
       "id": 37,
@@ -401,8 +506,11 @@
       "quadras": [
         "T"
       ],
-      "lat": null,
-      "lng": null
+      "lat": -22.1261939,
+      "lng": -51.3845018,
+      "validacao": "conferido manualmente pelo responsável",
+      "fonteCoordenadas": "Cadastro enviado pelo responsável",
+      "aproximado": false
     },
     {
       "id": 38,
@@ -412,8 +520,11 @@
         "U",
         "V"
       ],
-      "lat": null,
-      "lng": null
+      "lat": -22.1244064,
+      "lng": -51.3881307,
+      "validacao": "conferido manualmente pelo responsável",
+      "fonteCoordenadas": "Cadastro enviado pelo responsável",
+      "aproximado": false
     },
     {
       "id": 39,
@@ -422,8 +533,11 @@
       "quadras": [
         "U"
       ],
-      "lat": null,
-      "lng": null
+      "lat": -22.12507,
+      "lng": -51.389039,
+      "validacao": "conferido manualmente pelo responsável",
+      "fonteCoordenadas": "Cadastro enviado pelo responsável",
+      "aproximado": false
     },
     {
       "id": 40,
@@ -433,8 +547,11 @@
         "X",
         "Y"
       ],
-      "lat": null,
-      "lng": null
+      "lat": -22.1254078,
+      "lng": -51.3876055,
+      "validacao": "conferido manualmente pelo responsável",
+      "fonteCoordenadas": "Cadastro enviado pelo responsável",
+      "aproximado": false
     },
     {
       "id": 41,
@@ -443,8 +560,11 @@
       "quadras": [
         "X"
       ],
-      "lat": null,
-      "lng": null
+      "lat": -22.1265241,
+      "lng": -51.3859988,
+      "validacao": "aproximado — Street View",
+      "fonteCoordenadas": "Google Street View — posição da câmera",
+      "aproximado": true
     },
     {
       "id": 42,
@@ -454,8 +574,11 @@
         "X",
         "Y"
       ],
-      "lat": null,
-      "lng": null
+      "lat": -22.1261408,
+      "lng": -51.385791,
+      "validacao": "aproximado — Street View",
+      "fonteCoordenadas": "Google Street View — posição da câmera",
+      "aproximado": true
     },
     {
       "id": 43,
@@ -464,8 +587,11 @@
       "quadras": [
         "Z"
       ],
-      "lat": null,
-      "lng": null
+      "lat": -22.1213018,
+      "lng": -51.3884502,
+      "validacao": "conferido manualmente pelo responsável",
+      "fonteCoordenadas": "Cadastro enviado pelo responsável",
+      "aproximado": false
     },
     {
       "id": 44,
@@ -474,8 +600,11 @@
       "quadras": [
         "Z"
       ],
-      "lat": null,
-      "lng": null
+      "lat": -22.1207566,
+      "lng": -51.3880546,
+      "validacao": "conferido manualmente pelo responsável",
+      "fonteCoordenadas": "Cadastro enviado pelo responsável",
+      "aproximado": false
     },
     {
       "id": 45,
@@ -484,8 +613,11 @@
       "quadras": [
         "Z"
       ],
-      "lat": null,
-      "lng": null
+      "lat": -22.1205206,
+      "lng": -51.3885723,
+      "validacao": "conferido manualmente pelo responsável",
+      "fonteCoordenadas": "Cadastro enviado pelo responsável",
+      "aproximado": false
     }
   ]
 }
