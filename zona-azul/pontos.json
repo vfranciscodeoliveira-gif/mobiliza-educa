@@ -1,0 +1,489 @@
+{
+  "fonte": "https://presidenteprudente.sp.gov.br/site/noticia/67872",
+  "data": "2026-12-11",
+  "pontos": [
+    {
+      "id": 1,
+      "nome": "Bar Toscana",
+      "endereco": "Av. Cel. José Soares Marcondes, 1141",
+      "quadras": [
+        "A"
+      ],
+      "lat": null,
+      "lng": null
+    },
+    {
+      "id": 2,
+      "nome": "Mais Óttica Lentes Kodak",
+      "endereco": "Av. Washington Luiz, 394",
+      "quadras": [
+        "B"
+      ],
+      "lat": null,
+      "lng": null
+    },
+    {
+      "id": 3,
+      "nome": "Bar do Nenê",
+      "endereco": "Rua Dr. Gurgel, 349",
+      "quadras": [
+        "C",
+        "H"
+      ],
+      "lat": null,
+      "lng": null
+    },
+    {
+      "id": 4,
+      "nome": "Tito Móveis",
+      "endereco": "Rua Maj. Felício Tarabay, 405",
+      "quadras": [
+        "C",
+        "D"
+      ],
+      "lat": null,
+      "lng": null
+    },
+    {
+      "id": 5,
+      "nome": "Yang",
+      "endereco": "Rua Dr. Gurgel, 176",
+      "quadras": [
+        "D",
+        "I"
+      ],
+      "lat": null,
+      "lng": null
+    },
+    {
+      "id": 6,
+      "nome": "Especiarias do Chef – Loja 2",
+      "endereco": "Rua Dr. Gurgel, 186",
+      "quadras": [
+        "D",
+        "I"
+      ],
+      "lat": null,
+      "lng": null
+    },
+    {
+      "id": 7,
+      "nome": "Farmácia Gurgel",
+      "endereco": "Rua Dr. Gurgel, 202",
+      "quadras": [
+        "D",
+        "I"
+      ],
+      "lat": null,
+      "lng": null
+    },
+    {
+      "id": 8,
+      "nome": "Maria João",
+      "endereco": "Rua Dr. Gurgel, 128",
+      "quadras": [
+        "E"
+      ],
+      "lat": null,
+      "lng": null
+    },
+    {
+      "id": 9,
+      "nome": "Sucão",
+      "endereco": "Rua Joaquim Nabuco, 494",
+      "quadras": [
+        "F",
+        "G"
+      ],
+      "lat": null,
+      "lng": null
+    },
+    {
+      "id": 10,
+      "nome": "CultBar",
+      "endereco": "Rua Joaquim Nabuco, 505",
+      "quadras": [
+        "F",
+        "G"
+      ],
+      "lat": null,
+      "lng": null
+    },
+    {
+      "id": 11,
+      "nome": "Só Ótica",
+      "endereco": "Rua Siqueira Campos, 466",
+      "quadras": [
+        "G",
+        "H"
+      ],
+      "lat": null,
+      "lng": null
+    },
+    {
+      "id": 12,
+      "nome": "Atual Chinelos",
+      "endereco": "Rua Siqueira Campos, 478",
+      "quadras": [
+        "G",
+        "H"
+      ],
+      "lat": null,
+      "lng": null
+    },
+    {
+      "id": 13,
+      "nome": "Ótica Brasil",
+      "endereco": "Rua Dr. José Foz, 392",
+      "quadras": [
+        "I",
+        "J"
+      ],
+      "lat": null,
+      "lng": null
+    },
+    {
+      "id": 14,
+      "nome": "Dubeh",
+      "endereco": "Rua Dr. José Foz, 402",
+      "quadras": [
+        "I",
+        "J"
+      ],
+      "lat": null,
+      "lng": null
+    },
+    {
+      "id": 15,
+      "nome": "E-Bikes da Mah",
+      "endereco": "Av. Brasil, 400-B",
+      "quadras": [
+        "J"
+      ],
+      "lat": null,
+      "lng": null
+    },
+    {
+      "id": 16,
+      "nome": "Bento Store",
+      "endereco": "Rua Joaquim Nabuco, 651",
+      "quadras": [
+        "K",
+        "L"
+      ],
+      "lat": null,
+      "lng": null
+    },
+    {
+      "id": 17,
+      "nome": "Boi Barão Casa de Carnes",
+      "endereco": "Rua Barão do Rio Branco, 535",
+      "quadras": [
+        "K",
+        "P"
+      ],
+      "lat": null,
+      "lng": null
+    },
+    {
+      "id": 18,
+      "nome": "Nelson Botti Confecções",
+      "endereco": "Rua Barão do Rio Branco, 467",
+      "quadras": [
+        "L",
+        "Q"
+      ],
+      "lat": null,
+      "lng": null
+    },
+    {
+      "id": 19,
+      "nome": "Associação Comercial",
+      "endereco": "Rua Siqueira Campos, 602",
+      "quadras": [
+        "L",
+        "M"
+      ],
+      "lat": null,
+      "lng": null
+    },
+    {
+      "id": 20,
+      "nome": "Ju Bijoux",
+      "endereco": "Rua Barão do Rio Branco, 318",
+      "quadras": [
+        "M",
+        "R"
+      ],
+      "lat": null,
+      "lng": null
+    },
+    {
+      "id": 21,
+      "nome": "Catavento",
+      "endereco": "Rua Barão do Rio Branco, 336",
+      "quadras": [
+        "M",
+        "R"
+      ],
+      "lat": null,
+      "lng": null
+    },
+    {
+      "id": 22,
+      "nome": "Amália Modas",
+      "endereco": "Rua Maj. Felício Tarabay, 600",
+      "quadras": [
+        "M",
+        "N"
+      ],
+      "lat": null,
+      "lng": null
+    },
+    {
+      "id": 23,
+      "nome": "Couro Modas / Casa do Couro (nome a confirmar)",
+      "endereco": "Rua Barão do Rio Branco, 194",
+      "quadras": [
+        "N",
+        "S"
+      ],
+      "lat": null,
+      "lng": null
+    },
+    {
+      "id": 24,
+      "nome": "Vita Sucos",
+      "endereco": "Rua Barão do Rio Branco, 198",
+      "quadras": [
+        "N",
+        "S"
+      ],
+      "lat": null,
+      "lng": null
+    },
+    {
+      "id": 25,
+      "nome": "Tiago Modas",
+      "endereco": "Rua Barão do Rio Branco, 222",
+      "quadras": [
+        "N"
+      ],
+      "lat": null,
+      "lng": null
+    },
+    {
+      "id": 26,
+      "nome": "Click Cel",
+      "endereco": "Rua Barão do Rio Branco, 86",
+      "quadras": [
+        "O",
+        "T"
+      ],
+      "lat": null,
+      "lng": null
+    },
+    {
+      "id": 27,
+      "nome": "Relojoaria Central",
+      "endereco": "Rua Barão do Rio Branco, 103",
+      "quadras": [
+        "O",
+        "T"
+      ],
+      "lat": null,
+      "lng": null
+    },
+    {
+      "id": 28,
+      "nome": "Toninho Loterias",
+      "endereco": "Rua Barão do Rio Branco, 109",
+      "quadras": [
+        "O",
+        "T"
+      ],
+      "lat": null,
+      "lng": null
+    },
+    {
+      "id": 29,
+      "nome": "Boa Vista Loterias",
+      "endereco": "Av. Brasil, 648",
+      "quadras": [
+        "O"
+      ],
+      "lat": null,
+      "lng": null
+    },
+    {
+      "id": 30,
+      "nome": "Fênix Informática",
+      "endereco": "Rua Siqueira Campos, 735",
+      "quadras": [
+        "Q",
+        "R"
+      ],
+      "lat": null,
+      "lng": null
+    },
+    {
+      "id": 31,
+      "nome": "Baby Mania",
+      "endereco": "Rua Rui Barbosa, 423",
+      "quadras": [
+        "Q",
+        "V"
+      ],
+      "lat": null,
+      "lng": null
+    },
+    {
+      "id": 32,
+      "nome": "Bencred Soluções em Crédito",
+      "endereco": "Rua Rui Barbosa, 310",
+      "quadras": [
+        "R",
+        "W"
+      ],
+      "lat": null,
+      "lng": null
+    },
+    {
+      "id": 33,
+      "nome": "Especiarias do Chef",
+      "endereco": "Rua Rui Barbosa, 157",
+      "quadras": [
+        "S",
+        "X"
+      ],
+      "lat": null,
+      "lng": null
+    },
+    {
+      "id": 34,
+      "nome": "A Católica",
+      "endereco": "Rua Rui Barbosa, 212",
+      "quadras": [
+        "S",
+        "X"
+      ],
+      "lat": null,
+      "lng": null
+    },
+    {
+      "id": 35,
+      "nome": "Drogaria Destro",
+      "endereco": "Rua Dr. José Foz, 664",
+      "quadras": [
+        "S",
+        "T"
+      ],
+      "lat": null,
+      "lng": null
+    },
+    {
+      "id": 36,
+      "nome": "Linda Imagem Salão de Beleza",
+      "endereco": "Rua Rui Barbosa, 101",
+      "quadras": [
+        "T",
+        "Y"
+      ],
+      "lat": null,
+      "lng": null
+    },
+    {
+      "id": 37,
+      "nome": "Brasil Real",
+      "endereco": "Av. Brasil, 761",
+      "quadras": [
+        "T"
+      ],
+      "lat": null,
+      "lng": null
+    },
+    {
+      "id": 38,
+      "nome": "Nutri Sucos e Lanches",
+      "endereco": "Rua Joaquim Nabuco, 769",
+      "quadras": [
+        "U",
+        "V"
+      ],
+      "lat": null,
+      "lng": null
+    },
+    {
+      "id": 39,
+      "nome": "Papelaria Mix",
+      "endereco": "Av. Manoel Goulart, 478",
+      "quadras": [
+        "U"
+      ],
+      "lat": null,
+      "lng": null
+    },
+    {
+      "id": 40,
+      "nome": "EPC Celulares e Informática",
+      "endereco": "Rua Dr. José Foz, 718",
+      "quadras": [
+        "X",
+        "Y"
+      ],
+      "lat": null,
+      "lng": null
+    },
+    {
+      "id": 41,
+      "nome": "Cabem Acessórios",
+      "endereco": "Rua Dr. José Foz, 768",
+      "quadras": [
+        "X"
+      ],
+      "lat": null,
+      "lng": null
+    },
+    {
+      "id": 42,
+      "nome": "Mega Ônix",
+      "endereco": "Rua Dr. José Foz, 727",
+      "quadras": [
+        "X",
+        "Y"
+      ],
+      "lat": null,
+      "lng": null
+    },
+    {
+      "id": 43,
+      "nome": "Farmácia Hikari",
+      "endereco": "Rua Dr. Gurgel, 636",
+      "quadras": [
+        "Z"
+      ],
+      "lat": null,
+      "lng": null
+    },
+    {
+      "id": 44,
+      "nome": "Farmácia Lociderma",
+      "endereco": "Av. Washington Luiz, 651",
+      "quadras": [
+        "Z"
+      ],
+      "lat": null,
+      "lng": null
+    },
+    {
+      "id": 45,
+      "nome": "Botica Magistral",
+      "endereco": "Av. Washington Luiz, 709",
+      "quadras": [
+        "Z"
+      ],
+      "lat": null,
+      "lng": null
+    }
+  ]
+}
