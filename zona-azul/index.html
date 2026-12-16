@@ -1,3 +1,673 @@
 <!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123d66"><link rel="manifest" href="manifest.webmanifest"><title>Zona Azul Prudente — Onde Comprar</title><style>*{box-sizing:border-box}body{margin:0;background:#eef3f8;color:#17304a;font:16px system-ui}header{background:#123d66;color:white;padding:24px}main{max-width:1000px;margin:auto;padding:16px}a{color:#125ca0}header a{color:white}h1{margin:8px 0}input,select,button{font:inherit;padding:12px;border:1px solid #b9c9d8;border-radius:10px;background:white;color:inherit}input{flex:1;min-width:180px}button{cursor:pointer} .tools{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px}article,.panel{background:white;padding:18px;border-radius:16px;box-shadow:0 3px 12px #123d6610}article h2{font-size:18px;margin:0 0 8px}article p{margin:8px 0}.route{display:inline-block;background:#125ca0;color:white;padding:10px 14px;border-radius:8px;text-decoration:none}small{color:#52677a}#map{height:340px;border-radius:12px;margin:12px 0} [hidden]{display:none!important}</style><style>body{background:#f1f5f9}header{padding:32px max(20px,calc((100vw - 1120px)/2));background:linear-gradient(125deg,#092744,#1766aa)}header h1{font-size:clamp(28px,5vw,44px)}main{max-width:1152px}.panel{border:1px solid #dbe6ef}.tools{position:sticky;top:0;z-index:500;background:#f1f5f9;padding:12px 0}.cards{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}article{border:1px solid #dbe6ef;display:flex;flex-direction:column;align-items:flex-start}article h2{color:#123d66}article .route{margin-top:auto}button:hover,.route:hover{filter:brightness(.94)}#gps{background:#1265ac;color:white}#total{font-size:24px}#notice:not(:empty){padding:12px;background:#fff;border-radius:10px}.walk{margin-top:8px;color:#125ca0}#map{height:420px}@media(max-width:600px){header{padding:22px}main{padding:12px}.tools>*{flex:1}.tools input{flex-basis:100%}#map{height:300px}}</style><style>#nearby{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:12px 0}#nearby article{padding:12px}.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;margin:10px 0}.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px}#map.expanded{position:fixed;inset:0;width:100%;height:100%;margin:0;z-index:1000;border-radius:0}#full.active{position:fixed;right:12px;top:12px;z-index:1001}#qrPanel{margin:16px 0}#qrPanel img{width:180px;height:180px;display:block;margin:12px auto}#map{height:clamp(360px,55vh,650px)}.za-pin span{font-size:12px}body.map-open{overflow:hidden}#map.expanded{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;z-index:9998;max-height:none;touch-action:none}#full.active{z-index:9999;top:max(12px,env(safe-area-inset-top));right:12px;background:white;color:#123d66}#full{min-height:44px}@media(max-width:600px){#map{height:52vh}.tools{position:static}}</style><style>
 #priority{scroll-margin-top:72px}#nearbyTitle{font-size:20px;margin:8px 0}#nearby .near-details{min-width:0;flex:1}#nearby article h2{overflow-wrap:anywhere}#nearby article .route{white-space:nowrap}#mapPanel{margin:8px 0 18px}#mapScope{margin-left:8px}#allResults{margin-bottom:8px}.plate-view header{padding:12px max(16px,calc((100vw - 1120px)/2));display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}.plate-view header h1{font-size:clamp(19px,4vw,28px);margin:0}.plate-view header a{font-size:13px}.plate-view header p{display:none}.plate-view #notice{color:#37556f;font-size:14px;margin:0 0 10px;padding:10px 12px}.plate-view #nearbyTitle{font-size:22px;line-height:1.2}.plate-view #nearby{margin:8px 0;gap:10px}.plate-view #nearby article{padding:14px}.plate-view #nearby h2{font-size:16px;margin:0 0 5px}.plate-view #nearby p{font-size:14px;margin:0 0 8px}.plate-view #map{height:clamp(280px,42vh,440px)}.plate-view .legend{gap:10px;font-size:12px}.plate-view #map.expanded{height:100vh;height:100dvh}.plate-view #allResults{font-size:14px}.plate-view #mapScope{font-size:14px}.plate-view #full{font-size:14px}@media(max-width:600px){.plate-view main{padding:12px}.plate-view header{padding:12px 14px;gap:4px 12px}.plate-view header h1{font-size:20px}.plate-view #nearby{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}.plate-view #nearby article{flex-direction:row;align-items:center;gap:10px;padding:11px 12px;border-radius:12px}.plate-view #nearby h2{font-size:16px;line-height:1.25}.plate-view #nearby p{font-size:14px;line-height:1.3;margin:0}.plate-view #nearby article .route{margin:0;min-height:44px;display:flex;align-items:center;font-size:14px;padding:8px 12px}.plate-view #nearbyTitle{font-size:20px}.plate-view #notice{font-size:13px;line-height:1.4}.plate-view #mapScope{margin-left:4px}.plate-view #map{height:300px}.plate-view #map.expanded{height:100vh;height:100dvh}.plate-view #allResults{margin:4px 0 4px}}
-</style><header><a href="../">← Mobiliza Educa</a><p>SEMOB • SERVIÇO AO CIDADÃO</p><h1>Zona Azul Prudente</h1><p>Encontre onde comprar seu cartão de estacionamento rotativo.</p><p style="font-size:13px;opacity:.85">GUIA DIGITAL • CONSULTA OFFLINE</p></header><main><div class="panel"><strong id="total">Carregando cadastro…</strong><p id="status" role="status"></p><small id="source"></small><p>Consulte antes de estacionar. Não utilize o celular enquanto dirige.</p></div><div class="tools"><input id="search" type="search" placeholder="Comércio ou rua" aria-label="Pesquisar comércio ou rua"><select id="quadra" aria-label="Quadra"><option value="">Todas as quadras</option></select><button id="gps">📍 Pontos próximos</button><button id="share">Compartilhar</button><button id="install" hidden>Instalar</button></div><section id="priority" aria-label="Pontos próximos"><p id="notice" role="status"></p><h2 id="nearbyTitle" hidden>Pontos mais próximos</h2><section id="nearby" aria-label="Três pontos mais próximos" hidden></section><button id="allResults" hidden>Ver todos os pontos e pesquisar ↓</button></section><section id="mapPanel"><div class="legend"><span><i class="dot" style="background:#1265ac"></i>Coordenada cadastrada</span><span><i class="dot" style="background:#a65b10"></i>Posição aproximada</span><span><i class="dot" style="background:#16834b"></i>Sua localização</span></div><button id="full" hidden>⛶ Ampliar mapa</button><button id="mapScope" hidden>Ver todos no mapa</button><div id="map" hidden></div></section><details class="panel" id="qrPanel"><summary>QR Code para divulgação</summary><p>Aponte a câmera do celular para acessar este guia.</p><img id="qrImage" alt="QR Code do guia Zona Azul Prudente" loading="lazy"><p><a id="qrDownload" download="zona-azul-qr.png">Salvar QR Code</a></p></details><p id="count" aria-live="polite"></p><div class="cards" id="list"></div><p><a href="https://presidenteprudente.sp.gov.br/site/noticia/67872">Fonte: Prefeitura de Presidente Prudente</a></p><p><a href="./gestao-placas.html">Centro de Gestão • acesso SEMOB</a></p></main><script src="app.js?v=7" defer></script></html>
+</style><header><a href="../">← Mobiliza Educa</a><p>SEMOB • SERVIÇO AO CIDADÃO</p><h1>Zona Azul Prudente</h1><p>Encontre onde comprar seu cartão de estacionamento rotativo.</p><p style="font-size:13px;opacity:.85">GUIA DIGITAL • CONSULTA OFFLINE</p></header><main><div class="panel"><strong id="total">Carregando cadastro…</strong><p id="status" role="status"></p><small id="source"></small><p>Consulte antes de estacionar. Não utilize o celular enquanto dirige.</p></div><div class="tools"><input id="search" type="search" placeholder="Comércio ou rua" aria-label="Pesquisar comércio ou rua"><select id="quadra" aria-label="Quadra"><option value="">Todas as quadras</option></select><button id="gps">📍 Pontos próximos</button><button id="share">Compartilhar</button><button id="install" hidden>Instalar</button></div><section id="priority" aria-label="Pontos próximos"><p id="notice" role="status"></p><button id="retryLoad" hidden>↻ Tentar atualizar cadastro</button><h2 id="nearbyTitle" hidden>Pontos mais próximos</h2><section id="nearby" aria-label="Três pontos mais próximos" hidden></section><button id="allResults" hidden>Ver todos os pontos e pesquisar ↓</button></section><section id="mapPanel" hidden><div class="legend"><span><i class="dot" style="background:#1265ac"></i>Coordenada cadastrada</span><span><i class="dot" style="background:#a65b10"></i>Posição aproximada</span><span><i class="dot" style="background:#16834b"></i>Sua localização</span></div><button id="full" hidden>⛶ Ampliar mapa</button><button id="mapScope" hidden>Ver todos no mapa</button><div id="map" hidden></div></section><details class="panel" id="qrPanel"><summary>QR Code para divulgação</summary><p>Aponte a câmera do celular para acessar este guia.</p><img id="qrImage" alt="QR Code do guia Zona Azul Prudente" loading="lazy"><p><a id="qrDownload" download="zona-azul-qr.png">Salvar QR Code</a></p></details><p id="count" aria-live="polite"></p><div class="cards" id="list"></div><p><a href="https://presidenteprudente.sp.gov.br/site/noticia/67872">Fonte: Prefeitura de Presidente Prudente</a></p><p><a href="./gestao-placas.html">Centro de Gestão • acesso SEMOB</a></p></main><!-- ZA-BOOT-BEGIN -->
+<script type="application/json" id="za-seed-pontos">{
+  "fonte": "https://presidenteprudente.sp.gov.br/site/noticia/67872",
+  "data": "2026-12-11",
+  "pontos": [
+    {
+      "id": 1,
+      "nome": "Bar Toscana",
+      "endereco": "Av. Cel. José Soares Marcondes, 1141",
+      "quadras": [
+        "A"
+      ],
+      "lat": -22.1215835,
+      "lng": -51.3876573,
+      "fonteCoordenadas": "Google Maps — captura conferida pelo endereço",
+      "validacao": "conferido por imagem"
+    },
+    {
+      "id": 2,
+      "nome": "Mais Óttica Lentes Kodak",
+      "endereco": "Av. Washington Luiz, 394",
+      "quadras": [
+        "B"
+      ],
+      "lat": -22.1214696,
+      "lng": -51.3856297,
+      "validacao": "coordenada do endereço ou estabelecimento",
+      "fonteCoordenadas": "Google Maps — link fornecido",
+      "aproximado": false
+    },
+    {
+      "id": 3,
+      "nome": "Bar do Nenê",
+      "endereco": "Rua Dr. Gurgel, 349",
+      "quadras": [
+        "C",
+        "H"
+      ],
+      "lat": -22.1225223,
+      "lng": -51.3859294,
+      "validacao": "coordenada do endereço ou estabelecimento",
+      "fonteCoordenadas": "Google Maps — link fornecido",
+      "aproximado": false
+    },
+    {
+      "id": 4,
+      "nome": "Tito Móveis",
+      "endereco": "Rua Maj. Felício Tarabay, 405",
+      "quadras": [
+        "C",
+        "D"
+      ],
+      "lat": -22.1227264,
+      "lng": -51.3850365,
+      "validacao": "conferido manualmente pelo responsável",
+      "fonteCoordenadas": "Cadastro enviado pelo responsável",
+      "aproximado": false
+    },
+    {
+      "id": 5,
+      "nome": "Yang",
+      "endereco": "Rua Dr. Gurgel, 176",
+      "quadras": [
+        "D",
+        "I"
+      ],
+      "lat": -22.1232578,
+      "lng": -51.3844793,
+      "validacao": "aproximado — Street View",
+      "fonteCoordenadas": "Google Street View — posição da câmera",
+      "aproximado": true
+    },
+    {
+      "id": 6,
+      "nome": "Especiarias do Chef – Loja 2",
+      "endereco": "Rua Dr. Gurgel, 186",
+      "quadras": [
+        "D",
+        "I"
+      ],
+      "lat": -22.1232178,
+      "lng": -51.3845659,
+      "validacao": "aproximado — Street View",
+      "fonteCoordenadas": "Google Street View — posição da câmera",
+      "aproximado": true
+    },
+    {
+      "id": 7,
+      "nome": "Farmácia Gurgel",
+      "endereco": "Rua Dr. Gurgel, 202",
+      "quadras": [
+        "D",
+        "I"
+      ],
+      "lat": -22.1228873,
+      "lng": -51.3852742,
+      "validacao": "aproximado — Street View",
+      "fonteCoordenadas": "Google Street View — posição da câmera",
+      "aproximado": true
+    },
+    {
+      "id": 8,
+      "nome": "Maria João",
+      "endereco": "Rua Dr. Gurgel, 128",
+      "quadras": [
+        "E"
+      ],
+      "lat": -22.123382,
+      "lng": -51.3840506,
+      "validacao": "coordenada do endereço ou estabelecimento",
+      "fonteCoordenadas": "Google Maps — link fornecido",
+      "aproximado": false
+    },
+    {
+      "id": 9,
+      "nome": "Sucão",
+      "endereco": "Rua Joaquim Nabuco, 494",
+      "quadras": [
+        "F",
+        "G"
+      ],
+      "lat": -22.12225,
+      "lng": -51.3870129,
+      "validacao": "conferido manualmente pelo responsável",
+      "fonteCoordenadas": "Cadastro enviado pelo responsável",
+      "aproximado": false
+    },
+    {
+      "id": 10,
+      "nome": "CultBar",
+      "endereco": "Rua Joaquim Nabuco, 505",
+      "quadras": [
+        "F",
+        "G"
+      ],
+      "lat": -22.1223842,
+      "lng": -51.3869753,
+      "validacao": "conferido manualmente pelo responsável",
+      "fonteCoordenadas": "Cadastro enviado pelo responsável",
+      "aproximado": false
+    },
+    {
+      "id": 11,
+      "nome": "Só Ótica",
+      "endereco": "Rua Siqueira Campos, 466",
+      "quadras": [
+        "G",
+        "H"
+      ],
+      "lat": -22.1226028,
+      "lng": -51.3861734,
+      "validacao": "conferido manualmente pelo responsável",
+      "fonteCoordenadas": "Cadastro enviado pelo responsável",
+      "aproximado": false
+    },
+    {
+      "id": 12,
+      "nome": "Atual Chinelos",
+      "endereco": "Rua Siqueira Campos, 478",
+      "quadras": [
+        "G",
+        "H"
+      ],
+      "lat": -22.1226679,
+      "lng": -51.3862915,
+      "validacao": "conferido manualmente pelo responsável",
+      "fonteCoordenadas": "Cadastro enviado pelo responsável",
+      "aproximado": false
+    },
+    {
+      "id": 13,
+      "nome": "Ótica Brasil",
+      "endereco": "Rua Dr. José Foz, 392",
+      "quadras": [
+        "I",
+        "J"
+      ],
+      "lat": -22.1234722,
+      "lng": -51.3844631,
+      "validacao": "conferido manualmente pelo responsável",
+      "fonteCoordenadas": "Cadastro enviado pelo responsável",
+      "aproximado": false
+    },
+    {
+      "id": 14,
+      "nome": "Dubeh",
+      "endereco": "Rua Dr. José Foz, 402",
+      "quadras": [
+        "I",
+        "J"
+      ],
+      "lat": -22.1233309,
+      "lng": -51.3842475,
+      "validacao": "conferido manualmente pelo responsável",
+      "fonteCoordenadas": "Cadastro enviado pelo responsável",
+      "aproximado": false
+    },
+    {
+      "id": 15,
+      "nome": "E-Bikes da Mah",
+      "endereco": "Av. Brasil, 400-B",
+      "quadras": [
+        "J"
+      ],
+      "lat": -22.1233192,
+      "lng": -51.3832316,
+      "validacao": "conferido manualmente pelo responsável",
+      "fonteCoordenadas": "Cadastro enviado pelo responsável",
+      "aproximado": false
+    },
+    {
+      "id": 16,
+      "nome": "Bento Store",
+      "endereco": "Rua Joaquim Nabuco, 651",
+      "quadras": [
+        "K",
+        "L"
+      ],
+      "lat": -22.1235371,
+      "lng": -51.3876271,
+      "validacao": "conferido manualmente pelo responsável",
+      "fonteCoordenadas": "Cadastro enviado pelo responsável",
+      "aproximado": false
+    },
+    {
+      "id": 17,
+      "nome": "Boi Barão Casa de Carnes",
+      "endereco": "Rua Barão do Rio Branco, 535",
+      "quadras": [
+        "K",
+        "P"
+      ],
+      "lat": -22.1237189,
+      "lng": -51.3880688,
+      "validacao": "conferido manualmente pelo responsável",
+      "fonteCoordenadas": "Cadastro enviado pelo responsável",
+      "aproximado": false
+    },
+    {
+      "id": 18,
+      "nome": "Nelson Botti Confecções",
+      "endereco": "Rua Barão do Rio Branco, 467",
+      "quadras": [
+        "L",
+        "Q"
+      ],
+      "lat": -22.1239848,
+      "lng": -51.3875138,
+      "validacao": "conferido manualmente pelo responsável",
+      "fonteCoordenadas": "Cadastro enviado pelo responsável",
+      "aproximado": false
+    },
+    {
+      "id": 19,
+      "nome": "Associação Comercial",
+      "endereco": "Rua Siqueira Campos, 602",
+      "quadras": [
+        "L",
+        "M"
+      ],
+      "lat": -22.1236197,
+      "lng": -51.3869038,
+      "validacao": "conferido manualmente pelo responsável",
+      "fonteCoordenadas": "Cadastro enviado pelo responsável",
+      "aproximado": false
+    },
+    {
+      "id": 20,
+      "nome": "Ju Bijoux",
+      "endereco": "Rua Barão do Rio Branco, 318",
+      "quadras": [
+        "M",
+        "R"
+      ],
+      "lat": -22.1245484,
+      "lng": -51.3860956,
+      "validacao": "conferido manualmente pelo responsável",
+      "fonteCoordenadas": "Cadastro enviado pelo responsável",
+      "aproximado": false
+    },
+    {
+      "id": 21,
+      "nome": "Catavento",
+      "endereco": "Rua Barão do Rio Branco, 336",
+      "quadras": [
+        "M",
+        "R"
+      ],
+      "lat": -22.1244439,
+      "lng": -51.3862075,
+      "validacao": "conferido manualmente pelo responsável",
+      "fonteCoordenadas": "Cadastro enviado pelo responsável",
+      "aproximado": false
+    },
+    {
+      "id": 22,
+      "nome": "Amália Modas",
+      "endereco": "Rua Maj. Felício Tarabay, 600",
+      "quadras": [
+        "M",
+        "N"
+      ],
+      "lat": -22.1241076,
+      "lng": -51.3859024,
+      "validacao": "conferido manualmente pelo responsável",
+      "fonteCoordenadas": "Cadastro enviado pelo responsável",
+      "aproximado": false
+    },
+    {
+      "id": 23,
+      "nome": "Couro Modas / Casa do Couro (nome a confirmar)",
+      "endereco": "Rua Barão do Rio Branco, 194",
+      "quadras": [
+        "N",
+        "S"
+      ],
+      "lat": -22.1249211,
+      "lng": -51.3852641,
+      "validacao": "conferido manualmente pelo responsável",
+      "fonteCoordenadas": "Cadastro enviado pelo responsável",
+      "aproximado": false
+    },
+    {
+      "id": 24,
+      "nome": "Vita Sucos",
+      "endereco": "Rua Barão do Rio Branco, 198",
+      "quadras": [
+        "N",
+        "S"
+      ],
+      "lat": -22.1248356,
+      "lng": -51.3852961,
+      "validacao": "conferido manualmente pelo responsável",
+      "fonteCoordenadas": "Cadastro enviado pelo responsável",
+      "aproximado": false
+    },
+    {
+      "id": 25,
+      "nome": "Tiago Modas",
+      "endereco": "Rua Barão do Rio Branco, 222",
+      "quadras": [
+        "N"
+      ],
+      "lat": -22.124383,
+      "lng": -51.3865083,
+      "validacao": "conferido manualmente pelo responsável",
+      "fonteCoordenadas": "Cadastro enviado pelo responsável",
+      "aproximado": false
+    },
+    {
+      "id": 26,
+      "nome": "Click Cel",
+      "endereco": "Rua Barão do Rio Branco, 86",
+      "quadras": [
+        "O",
+        "T"
+      ],
+      "lat": -22.1252509,
+      "lng": -51.3843776,
+      "validacao": "conferido manualmente pelo responsável",
+      "fonteCoordenadas": "Cadastro enviado pelo responsável",
+      "aproximado": false
+    },
+    {
+      "id": 27,
+      "nome": "Relojoaria Central",
+      "endereco": "Rua Barão do Rio Branco, 103",
+      "quadras": [
+        "O",
+        "T"
+      ],
+      "lat": -22.1253646,
+      "lng": -51.3846086,
+      "validacao": "conferido manualmente pelo responsável",
+      "fonteCoordenadas": "Cadastro enviado pelo responsável",
+      "aproximado": false
+    },
+    {
+      "id": 28,
+      "nome": "Toninho Loterias",
+      "endereco": "Rua Barão do Rio Branco, 109",
+      "quadras": [
+        "O",
+        "T"
+      ],
+      "lat": -22.1254355,
+      "lng": -51.38463,
+      "validacao": "conferido manualmente pelo responsável",
+      "fonteCoordenadas": "Cadastro enviado pelo responsável",
+      "aproximado": false
+    },
+    {
+      "id": 29,
+      "nome": "Boa Vista Loterias",
+      "endereco": "Av. Brasil, 648",
+      "quadras": [
+        "O"
+      ],
+      "lat": -22.1251205,
+      "lng": -51.3842926,
+      "validacao": "conferido manualmente pelo responsável",
+      "fonteCoordenadas": "Cadastro enviado pelo responsável",
+      "aproximado": false
+    },
+    {
+      "id": 30,
+      "nome": "Fênix Informática",
+      "endereco": "Rua Siqueira Campos, 735",
+      "quadras": [
+        "Q",
+        "R"
+      ],
+      "lat": -22.1248539,
+      "lng": -51.3872412,
+      "validacao": "conferido manualmente pelo responsável",
+      "fonteCoordenadas": "Cadastro enviado pelo responsável",
+      "aproximado": false
+    },
+    {
+      "id": 31,
+      "nome": "Baby Mania",
+      "endereco": "Rua Rui Barbosa, 423",
+      "quadras": [
+        "Q",
+        "V"
+      ],
+      "lat": -22.1246916,
+      "lng": -51.3882104,
+      "validacao": "conferido manualmente pelo responsável",
+      "fonteCoordenadas": "Cadastro enviado pelo responsável",
+      "aproximado": false
+    },
+    {
+      "id": 32,
+      "nome": "Bencred Soluções em Crédito",
+      "endereco": "Rua Rui Barbosa, 310",
+      "quadras": [
+        "R",
+        "W"
+      ],
+      "lat": -22.1250059,
+      "lng": -51.3871087,
+      "validacao": "conferido manualmente pelo responsável",
+      "fonteCoordenadas": "Cadastro enviado pelo responsável",
+      "aproximado": false
+    },
+    {
+      "id": 33,
+      "nome": "Especiarias do Chef",
+      "endereco": "Rua Rui Barbosa, 157",
+      "quadras": [
+        "S",
+        "X"
+      ],
+      "lat": -22.1257529,
+      "lng": -51.3859257,
+      "validacao": "conferido manualmente pelo responsável",
+      "fonteCoordenadas": "Cadastro enviado pelo responsável",
+      "aproximado": false
+    },
+    {
+      "id": 34,
+      "nome": "A Católica",
+      "endereco": "Rua Rui Barbosa, 212",
+      "quadras": [
+        "S",
+        "X"
+      ],
+      "lat": -22.1254074,
+      "lng": -51.3862825,
+      "validacao": "conferido manualmente pelo responsável",
+      "fonteCoordenadas": "Cadastro enviado pelo responsável",
+      "aproximado": false
+    },
+    {
+      "id": 35,
+      "nome": "Drogaria Destro",
+      "endereco": "Rua Dr. José Foz, 664",
+      "quadras": [
+        "S",
+        "T"
+      ],
+      "lat": -22.125639,
+      "lng": -51.385702,
+      "validacao": "conferido manualmente pelo responsável",
+      "fonteCoordenadas": "Cadastro enviado pelo responsável",
+      "aproximado": false
+    },
+    {
+      "id": 36,
+      "nome": "Linda Imagem Salão de Beleza",
+      "endereco": "Rua Rui Barbosa, 101",
+      "quadras": [
+        "T",
+        "Y"
+      ],
+      "lat": -22.1259815,
+      "lng": -51.3854898,
+      "validacao": "conferido manualmente pelo responsável",
+      "fonteCoordenadas": "Cadastro enviado pelo responsável",
+      "aproximado": false
+    },
+    {
+      "id": 37,
+      "nome": "Brasil Real",
+      "endereco": "Av. Brasil, 761",
+      "quadras": [
+        "T"
+      ],
+      "lat": -22.1261939,
+      "lng": -51.3845018,
+      "validacao": "conferido manualmente pelo responsável",
+      "fonteCoordenadas": "Cadastro enviado pelo responsável",
+      "aproximado": false
+    },
+    {
+      "id": 38,
+      "nome": "Nutri Sucos e Lanches",
+      "endereco": "Rua Joaquim Nabuco, 769",
+      "quadras": [
+        "U",
+        "V"
+      ],
+      "lat": -22.1244064,
+      "lng": -51.3881307,
+      "validacao": "conferido manualmente pelo responsável",
+      "fonteCoordenadas": "Cadastro enviado pelo responsável",
+      "aproximado": false
+    },
+    {
+      "id": 39,
+      "nome": "Papelaria Mix",
+      "endereco": "Av. Manoel Goulart, 478",
+      "quadras": [
+        "U"
+      ],
+      "lat": -22.12507,
+      "lng": -51.389039,
+      "validacao": "conferido manualmente pelo responsável",
+      "fonteCoordenadas": "Cadastro enviado pelo responsável",
+      "aproximado": false
+    },
+    {
+      "id": 40,
+      "nome": "EPC Celulares e Informática",
+      "endereco": "Rua Dr. José Foz, 718",
+      "quadras": [
+        "X",
+        "Y"
+      ],
+      "lat": -22.1254078,
+      "lng": -51.3876055,
+      "validacao": "conferido manualmente pelo responsável",
+      "fonteCoordenadas": "Cadastro enviado pelo responsável",
+      "aproximado": false
+    },
+    {
+      "id": 41,
+      "nome": "Cabem Acessórios",
+      "endereco": "Rua Dr. José Foz, 768",
+      "quadras": [
+        "X"
+      ],
+      "lat": -22.1265241,
+      "lng": -51.3859988,
+      "validacao": "aproximado — Street View",
+      "fonteCoordenadas": "Google Street View — posição da câmera",
+      "aproximado": true
+    },
+    {
+      "id": 42,
+      "nome": "Mega Ônix",
+      "endereco": "Rua Dr. José Foz, 727",
+      "quadras": [
+        "X",
+        "Y"
+      ],
+      "lat": -22.1261408,
+      "lng": -51.385791,
+      "validacao": "aproximado — Street View",
+      "fonteCoordenadas": "Google Street View — posição da câmera",
+      "aproximado": true
+    },
+    {
+      "id": 43,
+      "nome": "Farmácia Hikari",
+      "endereco": "Rua Dr. Gurgel, 636",
+      "quadras": [
+        "Z"
+      ],
+      "lat": -22.1213018,
+      "lng": -51.3884502,
+      "validacao": "conferido manualmente pelo responsável",
+      "fonteCoordenadas": "Cadastro enviado pelo responsável",
+      "aproximado": false
+    },
+    {
+      "id": 44,
+      "nome": "Farmácia Lociderma",
+      "endereco": "Av. Washington Luiz, 651",
+      "quadras": [
+        "Z"
+      ],
+      "lat": -22.1207566,
+      "lng": -51.3880546,
+      "validacao": "conferido manualmente pelo responsável",
+      "fonteCoordenadas": "Cadastro enviado pelo responsável",
+      "aproximado": false
+    },
+    {
+      "id": 45,
+      "nome": "Botica Magistral",
+      "endereco": "Av. Washington Luiz, 709",
+      "quadras": [
+        "Z"
+      ],
+      "lat": -22.1205206,
+      "lng": -51.3885723,
+      "validacao": "conferido manualmente pelo responsável",
+      "fonteCoordenadas": "Cadastro enviado pelo responsável",
+      "aproximado": false
+    }
+  ]
+}</script>
+<script type="application/json" id="za-seed-placas">{
+  "versao": 1,
+  "placas": []
+}</script>
+<script>
+'use strict';const $=id=>document.getElementById(id);let placaAtiva, data,position,installPrompt,map,layer,mapInit,mapRevision=0,loadRunning=null,lastLoadAt=0,platePending=false,gpsOverride=false,qrFocused=false,mapAll=false,feedState='Carregando cadastro…';function setPlateLayout(active){const main=document.querySelector('main'),priority=$('priority'),mapPanel=$('mapPanel');if(!priority||!mapPanel)return;document.body.classList.toggle('plate-view',active);if(active){if(main.firstElementChild!==priority){main.prepend(priority);priority.after(mapPanel)}}else if(main.firstElementChild===priority){$('qrPanel').before(priority,mapPanel)}$('gps').textContent=active?'📍 Usar meu GPS':'📍 Pontos próximos';$('allResults').hidden=!active;if(active&&placaAtiva&&!qrFocused){qrFocused=true;requestAnimationFrame(()=>{if(placaAtiva&&!gpsOverride)priority.scrollIntoView({block:'start',behavior:'instant'})})}}
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();const valid=p=>Number.isFinite(p.lat)&&Number.isFinite(p.lng);for(const q of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')$('quadra').add(new Option('Quadra '+q,q));function distance(p){const r=Math.PI/180,a=position.latitude*r,b=p.lat*r,d=b-a,e=(p.lng-position.longitude)*r;return 6371*2*Math.asin(Math.sqrt(Math.sin(d/2)**2+Math.cos(a)*Math.cos(b)*Math.sin(e/2)**2))}function render(){if(!data)return;let points=data.pontos.filter(p=>p.ativo!==false);$('total').textContent=points.length+' pontos de venda cadastrados';const q=$('quadra').value,s=norm($('search').value);points=points.filter(p=>(!q||p.quadras.includes(q))&&norm(p.nome+' '+p.endereco).includes(s));points.sort((a,b)=>position?(valid(a)?distance(a):Infinity)-(valid(b)?distance(b):Infinity)||a.nome.localeCompare(b.nome):a.nome.localeCompare(b.nome));$('count').textContent=points.length+' resultados';$('list').replaceChildren();for(const p of points){const el=document.createElement('article'),h=document.createElement('h2'),a=document.createElement('p'),b=document.createElement('p'),link=document.createElement('a');h.textContent=p.nome;a.textContent=p.endereco;b.textContent='Quadras: '+p.quadras.join(', ')+(position&&valid(p)?' • '+(distance(p)<1?Math.round(distance(p)*1000)+' m':distance(p).toFixed(2)+' km')+' em linha reta':'');link.className='route';link.textContent='Rota de carro';link.href='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(p.endereco+', Presidente Prudente, SP, Brasil');link.href+='&travelmode=driving';if(placaAtiva)link.href+='&origin='+encodeURIComponent(placaAtiva.lat+','+placaAtiva.lng);link.target='_blank';link.rel='noopener noreferrer';const walk=document.createElement('a');walk.className='walk';walk.textContent='🚶 Rota a pé';walk.href=link.href.replace('travelmode=driving','travelmode=walking');walk.target='_blank';walk.rel='noopener noreferrer';el.append(h,a,b);if(position&&points.indexOf(p)<3&&valid(p)){const near=document.createElement('strong');near.textContent='📍 '+(points.indexOf(p)+1)+'º mais próximo nesta consulta';el.append(near)}if(p.aproximado){const note=document.createElement('small');note.textContent='Localização aproximada; confira o endereço.';el.append(note)}el.append(link,walk);$('list').append(el)}renderNearby(points);drawMap(points)}async function initMap(){if(!window.L){await new Promise((resolve,reject)=>{const css=document.createElement('link');css.rel='stylesheet';css.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';document.head.append(css);const js=document.createElement('script');js.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';const timer=setTimeout(()=>{js.remove();reject(Error('Mapa indisponível'))},6500);js.onload=()=>{clearTimeout(timer);resolve()};js.onerror=()=>{clearTimeout(timer);reject(Error('Mapa indisponível'))};document.head.append(js)})}$('map').hidden=false;$('full').hidden=false;map=L.map('map',{preferCanvas:true}).setView([-22.1235,-51.3865],16);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors',maxZoom:19,keepBuffer:2,updateWhenIdle:true}).addTo(map);layer=L.layerGroup().addTo(map);window.addEventListener('resize',()=>map.invalidateSize());if(window.visualViewport)window.visualViewport.addEventListener('resize',()=>map.invalidateSize());}async function drawMap(points){const rev=++mapRevision,allLocated=points.filter(valid),focusNear=!!placaAtiva&&!mapAll&&!$('search').value.trim()&&!$('quadra').value,located=focusNear?allLocated.slice(0,3):allLocated;if(platePending&&!placaAtiva&&!gpsOverride){$('mapPanel').hidden=true;return}$('mapScope').hidden=!placaAtiva||!allLocated.length||!navigator.onLine;$('mapScope').textContent=focusNear?'Ver todos no mapa':'Focar nos 3 mais próximos';$('mapPanel').hidden=!located.length||!navigator.onLine;if(!located.length||!navigator.onLine){if($('map').classList.contains('expanded'))$('full').click();$('map').hidden=true;$('full').hidden=true;return}try{if(!mapInit)mapInit=initMap().catch(e=>{mapInit=null;throw e});await mapInit;if(rev!==mapRevision)return;$('map').hidden=false;$('full').hidden=false;layer.clearLayers();for(const [rank,p] of located.entries()){const label=document.createElement('span');label.textContent=p.nome+' — '+p.endereco+(p.aproximado?' • localização aproximada':'');L.marker([p.lat,p.lng],{icon:L.divIcon({className:'za-pin',html:'<span style="display:grid;place-items:center;background:'+(p.aproximado?'#a65b10':'#1265ac')+';color:white;border:2px solid white;border-radius:50%;width:26px;height:26px;font-weight:bold">'+(focusNear?rank+1:Number(p.id))+'</span>',iconSize:[26,26],iconAnchor:[13,13]})}).addTo(layer).bindPopup(label)}if(position){const origin=L.circleMarker([position.latitude,position.longitude],{radius:12,color:'#fff',weight:3,fillColor:'#16834b',fillOpacity:1}).addTo(layer);const label=document.createElement('span');label.textContent=placaAtiva?'Placa '+placaAtiva.id+' — sua referência':'Sua localização';origin.bindPopup(label)}map.invalidateSize();map.fitBounds(located.map(p=>[p.lat,p.lng]).concat(position?[[position.latitude,position.longitude]]:[]),{maxZoom:focusNear?18:17,padding:focusNear?[42,42]:[20,20],animate:false})}catch{$('map').hidden=true;$('full').hidden=true;$('mapPanel').hidden=true}}function status(){$('status').textContent=(navigator.onLine?'':'Offline • ')+feedState}window.addEventListener('online',()=>{status();load(true)});window.addEventListener('offline',()=>{status();render()});$('search').oninput=render;$('quadra').onchange=render;$('allResults').onclick=()=>{$('search').scrollIntoView({block:'center',behavior:'smooth'})};$('mapScope').onclick=()=>{if($('search').value||$('quadra').value){$('search').value='';$('quadra').value='';mapAll=false}else mapAll=!mapAll;render()};$('gps').onclick=()=>{if(!navigator.geolocation){$('notice').textContent='GPS indisponível.';return}navigator.geolocation.getCurrentPosition(p=>{gpsOverride=true;placaAtiva=null;mapAll=false;setPlateLayout(false);position=p.coords;$('notice').textContent=data?.pontos.some(valid)?'Ordenado por distância em linha reta entre os '+data.pontos.filter(valid).length+' pontos georreferenciados de '+data.pontos.length+'. Os demais ainda não podem ser comparados.':'Localização obtida. Coordenadas dos pontos aguardam validação da SEMOB.';render()},e=>{$('notice').textContent=e.code===1?'Autorize a localização nas permissões do navegador.': 'Localização indisponível. Tente novamente com o GPS ativado.'},{timeout:20000,maximumAge:60000,enableHighAccuracy:false})};$('share').onclick=async()=>{try{if(navigator.share)await navigator.share({title:document.title,url:location.href});else{await navigator.clipboard.writeText(location.href);$('notice').textContent='Link copiado.'}}catch{}};window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('install').hidden=false});$('install').onclick=()=>installPrompt?.prompt();const CACHE_KEY='za360-feed-v1', REST_BASE='https://firestore.googleapis.com/v1/projects/zona-azul-digital/databases/(default)/documents/';
+const key='AIzaSyDVvDxwl_JepiMgm_AqdC0ZQuO5a_uwMHg';
+function checkFeed(kind,j){return j&&Array.isArray(j[kind])&&j[kind].every(p=>p&&valid(p)&&Array.isArray(p.quadras)&&(kind==='pontos'?Number.isInteger(p.id)&&typeof p.nome==='string'&&typeof p.endereco==='string':typeof p.id==='string'&&typeof p.local==='string'&&typeof p.status==='string'))}
+function readCache(kind){try{const j=JSON.parse(localStorage.getItem(CACHE_KEY+'-'+kind));return checkFeed(kind,j)?j:null}catch{return null}}
+function cacheFeed(kind,j){try{localStorage.setItem(CACHE_KEY+'-'+kind,JSON.stringify(j))}catch{}}
+function embeddedFeed(kind){try{const j=JSON.parse($('za-seed-'+kind)?.textContent||'null');return checkFeed(kind,j)?j:null}catch{return null}}
+function fetchJson(url,ms){const ctrl=new AbortController();let timer;const task=(async()=>{const r=await fetch(url,{cache:'no-store',signal:ctrl.signal});if(!r.ok)throw Error('HTTP '+r.status);return r.json()})();return Promise.race([task,new Promise((_,reject)=>{timer=setTimeout(()=>{ctrl.abort();reject(Error('Tempo de conexão esgotado'))},ms)})]).finally(()=>clearTimeout(timer))}
+async function localFeed(kind){const j=await fetchJson('./'+kind+'.json?v=6',2200);if(!checkFeed(kind,j))throw Error('Cadastro local inválido');return j}
+async function cloudFeed(kind,timeout=4200){const d=await fetchJson(REST_BASE+'za360_'+kind+'/catalogo?key='+encodeURIComponent(key),timeout),j=JSON.parse(d.fields.payload.stringValue);if(!checkFeed(kind,j))throw Error('Cadastro publicado inválido');return j}
+async function retryCloud(kind){try{return await cloudFeed(kind)}catch(e){if(!navigator.onLine||/HTTP (400|401|403|404)/.test(e.message))throw e;await new Promise(r=>setTimeout(r,350));return cloudFeed(kind,6000)}}
+function showFeed(points,plates,state,pending=false,plateFresh=false){data=points;feedState=state;platePending=pending;$('source').textContent='Relação inicial: '+(points.data||'2026-12-11').split('-').reverse().join('/')+' • '+points.pontos.filter(valid).length+'/'+points.pontos.length+' pontos georreferenciados'+(points.atualizado?' • Atualização: '+new Date(points.atualizado).toLocaleString('pt-BR'):'');loadPlaca(plates,pending,plateFresh);status();render()}
+function load(force=false){
+ if(loadRunning)return loadRunning;
+ if(!force&&Date.now()-lastLoadAt<15000)return Promise.resolve();
+ const kinds=['pontos','placas'],cached=kinds.map(readCache),records=kinds.map((k,i)=>cached[i]||embeddedFeed(k)),online=navigator.onLine,live=[false,false],pending=[online,online];
+ function publish(){
+  const waiting=pending.some(Boolean),state=!online?'Consulta sem internet':live.every(Boolean)?'Online • cadastro atualizado pela SEMOB':waiting?(cached[0]?'Cadastro salvo • atualizando…':'Cadastro inicial • atualizando…'):live[0]?'Pontos atualizados • placas salvas/indisponíveis':cached[0]?'Cadastro salvo • atualização indisponível':'Cadastro inicial • atualização indisponível';
+  const retry=$('retryLoad');if(retry)retry.hidden=waiting||(live.every(Boolean)&&!!records[0]);
+  if(records[0])showFeed(records[0],records[1],state,pending[1],live[1]);
+  else{feedState=state;status();$('total').textContent=waiting?'Consultando cadastro…':'Cadastro indisponível';$('notice').textContent=waiting?'Buscando os pontos de venda…':'Conecte-se à internet e tente novamente.'}
+ }
+ // A base embutida e o último catálogo salvo aparecem imediatamente.
+ // Nenhuma consulta local bloqueia as solicitações ao servidor.
+ publish();
+ const jobs=[];
+ kinds.forEach((k,i)=>{
+  if(!records[i])jobs.push(localFeed(k).then(j=>{if(!records[i]&&!live[i]){records[i]=j;publish()}}).catch(()=>{}));
+  if(online)jobs.push(retryCloud(k).then(j=>{records[i]=j;live[i]=true;cacheFeed(k,j)}).catch(()=>{}).finally(()=>{pending[i]=false;publish()}));
+ });
+ loadRunning=Promise.allSettled(jobs).then(()=>{publish();lastLoadAt=Date.now()}).finally(()=>{loadRunning=null});
+ return loadRunning;
+}
+if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{});
+if($('retryLoad'))$('retryLoad').onclick=()=>load(true);
+function renderNearby(points){const panel=$('nearby');panel.replaceChildren();panel.hidden=!position;$('nearbyTitle').hidden=!position;if(!position)return;for(const [i,p] of points.filter(valid).slice(0,3).entries()){const a=document.createElement('article'),h=document.createElement('h2'),d=document.createElement('p'),link=document.createElement('a'),details=document.createElement('div');details.className='near-details';h.textContent=(i+1)+'º • '+p.nome;d.textContent=Math.round(distance(p)*1000)+' m em linha reta'+(p.aproximado?' • posição aproximada':'');link.textContent='Rota a pé';link.className='route';link.href='https://www.google.com/maps/dir/?api=1&travelmode=walking&destination='+encodeURIComponent(p.endereco+', Presidente Prudente, SP');if(placaAtiva)link.href+='&origin='+encodeURIComponent(placaAtiva.lat+','+placaAtiva.lng);link.target='_blank';link.rel='noopener';details.append(h,d);a.append(details,link);panel.append(a)}if(!panel.children.length){const note=document.createElement('p');note.textContent='Nenhum ponto encontrado com estes filtros.';panel.append(note)}}$('full').onclick=()=>{const expanded=$('map').classList.toggle('expanded');$('full').classList.toggle('active',expanded);$('full').textContent=expanded?'✕ Fechar mapa':'⛶ Ampliar mapa';document.body.classList.toggle('map-open',expanded);requestAnimationFrame(()=>{map?.invalidateSize();setTimeout(()=>map?.invalidateSize(),250)})};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('map').classList.contains('expanded'))$('full').click()});$('qrImage').src='./qr.svg';$('qrDownload').href='./qr.svg';$('qrDownload').download='zona-azul-qr.svg';
+function loadPlaca(j,pending=false,plateFresh=false){const id=new URLSearchParams(location.search).get('placa');if(!id||gpsOverride)return;const p=j?.placas.find(x=>x.id===id&&x.status==='instalada'&&valid(x));if(!p){placaAtiva=null;position=null;mapAll=false;setPlateLayout(!!pending);$('notice').textContent=pending?'Localizando placa '+id+'…':!navigator.onLine?'Placa ainda não disponível offline neste aparelho. Conecte-se à internet e tente novamente.':plateFresh?'Placa não cadastrada ou não instalada. Use Pontos próximos.':'Não foi possível confirmar esta placa. Use Pontos próximos ou tente atualizar o cadastro.';return}placaAtiva=p;position={latitude:p.lat,longitude:p.lng};$('notice').textContent='Placa '+p.id+' • '+p.local+' • referência sem GPS.'+(pending?' Atualizando cadastro…':plateFresh?'':' Cadastro salvo neste aparelho.');setPlateLayout(true)}
+
+load(true);window.addEventListener('focus',()=>{if(navigator.onLine)load()});window.addEventListener('pageshow',e=>{if(e.persisted&&navigator.onLine)load()});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&navigator.onLine)load()});
+
+</script>
+<!-- ZA-BOOT-END --></html>
