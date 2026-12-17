@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net blob:; worker-src blob:; connect-src https://cdn.jsdelivr.net; img-src blob: data:; style-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Leitura local de cartão V16</title></head><body>
+<script>
+'use strict';
+// Executado exclusivamente em iframe sandbox sem allow-same-origin. Nunca acessa Firebase.
+let used=false;
+function reply(kind,plate='',adjusted=false){parent.postMessage({type:'za16-ocr',kind,plate,adjusted},'*')}
+// Somente amostras fictícias exatas. Sem correção automática de caracteres.
+function trainingCandidates(text){
+ const found=new Map();
+ const samples=new Set(['TST0001','TST0A02','TST0B03','TST0C04']);
+ const re=/(?:^|[^A-Z0-9])([A-Z]{3}[- ]?[0-9][A-Z0-9][0-9]{2})(?=$|[^A-Z0-9])/g;
+ for(const m of String(text??'').toUpperCase().matchAll(re)){
+  const p=m[1].replace(/[- ]/g,'');
+  if(samples.has(p))found.set(p,false);
+ }
+ return found;
+}
+function collect(target,source){for(const [p,adj] of source)target.set(p,target.has(p)?target.get(p)&&adj:adj)}
+function unique(found){if(found.size!==1)return null;const [plate,adjusted]=found.entries().next().value;return {plate,adjusted}}
+function loadEngine(){return new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@6.0.0/dist/tesseract.min.js';s.crossOrigin='anonymous';s.onload=resolve;s.onerror=reject;document.head.append(s)})}
+async function decode(file){
+ if(typeof createImageBitmap==='function')try{const b=await createImageBitmap(file);return {image:b,w:b.width,h:b.height,close:()=>b.close()}}catch{}
+ const url=URL.createObjectURL(file);
+ try{const img=await new Promise((ok,bad)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=bad;i.src=url});return {image:img,w:img.naturalWidth,h:img.naturalHeight,close:()=>URL.revokeObjectURL(url)}}catch(e){URL.revokeObjectURL(url);throw e}
+}
+// Limita memória, adiciona margem branca, corrige contraste e faz recorte central.
+// A imagem existe apenas em memória no iframe; nenhum pixel é enviado ao servidor.
+function prepare(decoded,crop,contrast){
+ const {image,w,h}=decoded;if(!(w>0&&h>0))throw Error('image size');
+ const sx=Math.round(w*crop[0]),sy=Math.round(h*crop[1]),sw=Math.max(1,Math.round(w*crop[2])),sh=Math.max(1,Math.round(h*crop[3]));
+ const scale=Math.min(1400/Math.max(sw,sh),Math.max(1,1000/sw)),cw=Math.max(1,Math.round(sw*scale)),ch=Math.max(1,Math.round(sh*scale));
+ const canvas=document.createElement('canvas');canvas.width=cw+40;canvas.height=ch+40;const ctx=canvas.getContext('2d',{willReadFrequently:contrast});
+ ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(image,sx,sy,sw,sh,20,20,cw,ch);
+ if(contrast){
+  const data=ctx.getImageData(20,20,cw,ch),a=data.data,hist=new Uint32Array(256);
+  for(let i=0;i<a.length;i+=4){const v=Math.round(.299*a[i]+.587*a[i+1]+.114*a[i+2]);a[i]=a[i+1]=a[i+2]=v;hist[v]++}
+  const count=cw*ch;let lo=0,hi=255,n=0;
+  while(lo<255&&(n+=hist[lo])<count*.03)lo++;
+  n=0;while(hi>0&&(n+=hist[hi])<count*.03)hi--;
+  if(hi-lo>20){const f=255/(hi-lo);for(let i=0;i<a.length;i+=4){const v=Math.max(0,Math.min(255,Math.round((a[i]-lo)*f)));a[i]=a[i+1]=a[i+2]=v}}
+  ctx.putImageData(data,20,20)
+ }
+ return canvas;
+}
+window.addEventListener('message',async e=>{
+ if(e.source!==parent||e.data?.type!=='za16-ocr-file'||used)return;
+ used=true;const file=e.data.file;
+ if(!(file instanceof Blob)||!file.type.startsWith('image/')||file.size>12*1024*1024){reply('error');return}
+ let worker,decoded;
+ try{
+  const found=new Map();
+  // O OCR nativo, quando existente, pode fornecer um resultado direto.
+  if(typeof TextDetector==='function'&&typeof createImageBitmap==='function'){
+   try{const bitmap=await createImageBitmap(file);try{const results=await new TextDetector().detect(bitmap);collect(found,trainingCandidates(results.map(x=>x.rawValue).join('\n')))}finally{bitmap.close()}}catch{}
+  }
+  let result=unique(found);
+  if(found.size>1){reply('multiple');return}
+  if(result&&!result.adjusted){reply('done',result.plate,false);return}
+  reply('preparing');
+  try{decoded=await decode(file)}catch{reply('image-error');return}
+  reply('loading');await loadEngine();
+  worker=await Tesseract.createWorker('eng',1,{
+   workerPath:'https://cdn.jsdelivr.net/npm/tesseract.js@6.0.0/dist/worker.min.js',
+   corePath:'https://cdn.jsdelivr.net/npm/tesseract.js-core@6.0.0',
+   langPath:'https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng@1.0.0/4.0.0_best_int',
+   cacheMethod:'none',workerBlobURL:true
+  });
+  const attempts=[
+   {crop:[.05,.23,.9,.54],contrast:true,psm:'7'},
+   {crop:[0,0,1,1],contrast:true,psm:'11'},
+   {crop:[0,0,1,1],contrast:false,psm:'6'}
+  ];
+  for(let i=0;i<attempts.length;i++){
+   const a=attempts[i];reply('reading'+(i+1));
+   let canvas;
+   try{
+    canvas=prepare(decoded,a.crop,a.contrast);
+    await worker.setParameters({tessedit_char_whitelist:'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789- ',tessedit_pageseg_mode:a.psm});
+    const output=await worker.recognize(canvas);
+    collect(found,trainingCandidates(output.data.text));
+   }finally{if(canvas){canvas.width=0;canvas.height=0}}
+   if(found.size>1){reply('multiple');return}
+   result=unique(found);if(result&&!result.adjusted){reply('done',result.plate,false);return}
+  }
+  result=unique(found);if(result)reply('done',result.plate,result.adjusted);else reply('empty');
+ }catch{reply('error')}finally{decoded?.close();if(worker)try{await worker.terminate()}catch{}}
+});
+</script></body></html>

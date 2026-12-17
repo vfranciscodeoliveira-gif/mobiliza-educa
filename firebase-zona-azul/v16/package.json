@@ -1,0 +1,9 @@
+{
+  "name":"zona-azul-v16-preproducao",
+  "private":true,
+  "type":"module",
+  "main":"index.mjs",
+  "engines":{"node":"22"},
+  "scripts":{"test":"node --test core.test.mjs","demo":"node servidor-local.mjs"},
+  "dependencies":{"firebase-admin":"^13.0.0","firebase-functions":"^6.0.0"}
+}
