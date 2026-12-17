@@ -1,7 +1,7 @@
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut,setPersistence,browserSessionPersistence} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
 import {getFirestore,doc,collection,getDocFromServer,getDocsFromServer,setDoc,updateDoc,serverTimestamp,writeBatch,query,orderBy,limit,runTransaction} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
-import {ADMIN,LIMIT_MS,normalizePlate,testPlate,permission,timeState,mmss,dateTime,zoneStats,localDay,filterRecords,hourCounts,qrBlocks,makeWorkbook,ocrTestPlate,brDate,displayDay,nearestSign,filterAccounts} from './piloto10-core.mjs?v=12';
+import {ADMIN,LIMIT_MS,normalizePlate,testPlate,permission,timeState,mmss,dateTime,zoneStats,localDay,filterRecords,hourCounts,qrBlocks,makeWorkbook,ocrTestPlate,brDate,displayDay,nearestSign,filterAccounts,fiscalSnapshot,fiscalSessionStats,filterAudits,auditStats} from './piloto10-core.mjs?v=15';
 
 const config={apiKey:"AIzaSyDVvDxwl_JepiMgm_AqdC0ZQuO5a_uwMHg",authDomain:"zona-azul-digital.firebaseapp.com",projectId:"zona-azul-digital",storageBucket:"zona-azul-digital.firebasestorage.app",messagingSenderId:"393499153",appId:"1:393499153:web:3211efaa822f5a138d17b0"};
 const app=initializeApp(config),auth=getAuth(app),db=getFirestore(app);
@@ -10,18 +10,19 @@ const ref=(name,id)=>doc(db,'za10_'+name,id),col=name=>collection(db,'za10_'+nam
 const configRef=ref('config','piloto');
 let role=null, enabled=false, busy=false, epoch=0, record=null, anchor=null, fiscalChecked=null, lastStatus=null, currentUser=null;
 let driverView=0,driverRefresh=null;
+let fiscalHistory=[],filteredAudits=[];
 let audio=null,adminAccounts=[],adminRows=[],adminAudits=[],adminNames=new Map(),reportRows=[],reportAt=0,adminRefreshAt=0;
 const TIMER_KEY='za11-pilot-local-timer';
 function clearGuideTimer(){try{sessionStorage.removeItem(TIMER_KEY)}catch{}}
 function shareGuideTimer(){try{const remaining=timeState(record.start,now()).remaining,stamp=performance.timeOrigin+performance.now();if(Number.isFinite(stamp))sessionStorage.setItem(TIMER_KEY,JSON.stringify({end:stamp+remaining,created:stamp}));else clearGuideTimer()}catch{}}
 function notice(msg,type=''){ $('notice').textContent=msg;$('notice').className='notice '+type }
-function message(e){const code=e?.code||'';if(code==='permission-denied')return 'Permissão negada: confirme se o piloto está ativo, sua conta autorizada e as regras v10 publicadas. Uma placa já registrada não pode ser renovada.';if(code==='auth/invalid-credential'||code==='auth/wrong-password'||code==='auth/user-not-found'||code==='auth/invalid-login-credentials')return 'E-mail ou senha inválidos.';if(code==='auth/network-request-failed'||code==='unavailable')return 'Sem conexão com o servidor. Nenhum novo registro ou consulta foi confirmado.';if(code==='auth/unauthorized-domain')return 'Este domínio ainda não foi autorizado no Firebase Authentication.';return e?.message||'Operação não concluída. Tente novamente.'}
+function message(e){const code=e?.code||'';if(code==='permission-denied'&&mode==='fiscal')return 'Permissão negada: confirme a conta autorizada, o treinamento ativo e a autorização de consulta.';if(code==='permission-denied')return 'Permissão negada: confirme se o piloto está ativo, sua conta autorizada e as regras v10 publicadas. Uma placa já registrada não pode ser renovada.';if(code==='auth/invalid-credential'||code==='auth/wrong-password'||code==='auth/user-not-found'||code==='auth/invalid-login-credentials')return 'E-mail ou senha inválidos.';if(code==='auth/network-request-failed'||code==='unavailable')return 'Sem conexão com o servidor. Nenhum novo registro ou consulta foi confirmado.';if(code==='auth/unauthorized-domain')return 'Este domínio ainda não foi autorizado no Firebase Authentication.';return e?.message||'Operação não concluída. Tente novamente.'}
 function online(){if(!navigator.onLine)throw Error('Conecte-se à internet. Registro e fiscalização exigem servidor.')}
 function requireSession(){online();if(!currentUser||auth.currentUser?.uid!==currentUser.uid||!permission(role,mode))throw Error('Sessão não autorizada. Entre novamente.');return currentUser.uid}
-function clearResult(){driverView++;cancelOcr();record=null;anchor=null;fiscalChecked=null;lastStatus=null;if($('receipt'))$('receipt').hidden=true;if($('lookupResult'))$('lookupResult').hidden=true;if($('arrivalPanel'))$('arrivalPanel').hidden=false;if($('lookupPanel'))$('lookupPanel').hidden=false;if(mode==='driver')clearGuideTimer()}
-function reset(){role=null;enabled=false;clearResult();$('app').hidden=true;if($('roleForm'))$('roleForm').reset();if($('roles'))$('roles').replaceChildren();if($('audit'))$('audit').replaceChildren();if($('plate'))$('plate').value='';adminAccounts=[];adminRows=[];adminAudits=[];adminNames=new Map();reportRows=[];reportAt=0;if($('recordsBody'))$('recordsBody').replaceChildren();if($('agentStats'))$('agentStats').replaceChildren();if($('autoRefresh'))$('autoRefresh').checked=false}
-function controls(disabled){for(const el of document.querySelectorAll('#app button, #app input, #app select, #enter'))el.disabled=disabled;if(!disabled&&$('declare'))$('declare').disabled=!record||record.declared!==null||!navigator.onLine;if(!disabled&&$('togglePilot'))$('togglePilot').disabled=role!=='admin';if(!disabled&&mode==='admin'&&$('filterError')&&!$('filterError').hidden){$('exportExcel').disabled=$('exportPdf').disabled=true}}
-async function action(fn){if(busy)return;if(mode==='driver')driverView++;busy=true;controls(true);const generation=epoch;try{await fn(generation)}catch(e){if(generation===epoch)notice(message(e),'error');console.warn('Zona Azul piloto:',e?.code||e?.message)}finally{busy=false;controls(false)}}
+function clearResult(){driverView++;cancelOcr();record=null;anchor=null;fiscalChecked=null;lastStatus=null;if($('receipt'))$('receipt').hidden=true;if($('lookupResult'))$('lookupResult').hidden=true;if($('arrivalPanel'))$('arrivalPanel').hidden=false;if($('lookupPanel'))$('lookupPanel').hidden=false;if($('fiscalReview'))$('fiscalReview').hidden=true;if($('fiscalFreshness'))$('fiscalFreshness').hidden=true;if(mode==='driver')clearGuideTimer()}
+function reset(){role=null;enabled=false;clearResult();$('app').hidden=true;if($('roleForm'))$('roleForm').reset();if($('roles'))$('roles').replaceChildren();if($('audit'))$('audit').replaceChildren();if($('plate'))$('plate').value='';adminAccounts=[];adminRows=[];adminAudits=[];adminNames=new Map();reportRows=[];reportAt=0;if($('recordsBody'))$('recordsBody').replaceChildren();if($('agentStats'))$('agentStats').replaceChildren();if($('autoRefresh'))$('autoRefresh').checked=false;filteredAudits=[];if(mode==='fiscal'){fiscalHistory=[];$('historyFilter').value='';renderFiscalHistory()}}
+function controls(disabled){for(const el of document.querySelectorAll('#app button, #app input, #app select, #enter'))el.disabled=disabled;if(!disabled&&$('declare'))$('declare').disabled=!record||record.declared!==null||!navigator.onLine;if(!disabled&&$('togglePilot'))$('togglePilot').disabled=role!=='admin';if(!disabled&&mode==='admin'&&$('filterError')&&!$('filterError').hidden){$('exportExcel').disabled=$('exportPdf').disabled=true}if(!disabled&&mode==='admin'&&$('auditFilterError'))$('exportAudit').disabled=!$('auditFilterError').hidden||filteredAudits.length===0}
+async function action(fn){if(busy)return;if(mode==='driver')driverView++;busy=true;controls(true);const generation=epoch;try{await fn(generation)}catch(e){if(generation===epoch){if(mode==='fiscal'&&e?.code==='permission-denied'){clearResult();fiscalHistory=[];renderFiscalHistory()}notice(message(e),'error')}console.warn('Zona Azul piloto:',e?.code||e?.message)}finally{busy=false;controls(false)}}
 function guard(g){if(g!==epoch||auth.currentUser?.uid!==currentUser?.uid)throw Error('Sessão alterada.')}
 function inputPlate(){const p=normalizePlate($('plate').value);$('plate').value=p;if(!testPlate(p))throw Error('Use somente placa de teste: TST0001 ou TST0A01. Não utilize placas reais.');return p}
 function asRecord(snap){const d=snap.data();if(!snap.exists()||!d?.inicio?.toMillis)throw Error('Registro não confirmado pelo servidor.');return {plate:d.placa,block:d.quadra,start:d.inicio.toMillis(),declared:d.declaradoEm?.toMillis?.()??null}}
@@ -58,7 +59,13 @@ function fillDetails(r){
 function tick(){
  if(!anchor||$('app').hidden)return;
  const n=now(),fiscal=mode==='fiscal';
- if(!record){if(fiscal&&fiscalChecked!==null&&n-fiscalChecked>=120000)styleStatus($('resultStatus'),'Consulta desatualizada','warn');return}
+ if(fiscal&&fiscalChecked!==null&&n-fiscalChecked>=120000){
+  styleStatus($('resultStatus'),'Consulta desatualizada','warn');$('fiscalFreshness').hidden=false;
+  $('fiscalFreshness').textContent='Resultado histórico. Atualize esta consulta para verificar novamente no servidor.';
+  if(record){$('remaining').textContent='--:--';$('timer').className='timer warn';$('timer').style.setProperty?.('--progress','0');$('timerHint').textContent='Faça nova consulta online; o resultado anterior não é atual.'}
+  return
+ }
+ if(!record)return
  const t=timeState(record.start,n);
  if(fiscal&&(!navigator.onLine||fiscalChecked===null||n-fiscalChecked>=120000)){
   $('remaining').textContent='--:--';$('timer').className='timer warn';$('timer').style.setProperty?.('--progress','0');styleStatus($('resultStatus'),'Consulta desatualizada','warn');$('timerHint').textContent='Faça uma nova consulta online; o resultado anterior não é atual.';return
@@ -103,6 +110,7 @@ async function authorize(user,g){
   if(mode!=='admin'&&!enabled){notice('Treinamento desativado pela gestão. Solicite ativação à SEMOB.','error');return}
   $('app').hidden=false;notice('Conta autorizada • treinamento restrito.','ok');controls(busy);
   if(mode==='admin'){await loadAdmin(g);return}
+  if(mode==='fiscal'){renderFiscalHistory();return}
   if(mode==='driver'){
    const p=remembered(user.uid);refreshLastButton(user.uid);
    if(new URLSearchParams(location.search).get('novo')==='1'||wantsForm(user.uid)){openArrival(user.uid,false);notice('Informe uma placa fictícia para o novo teste.');return}
@@ -118,7 +126,7 @@ let ocrJob=null;
 function cancelOcr(msg=''){if(ocrJob){const job=ocrJob;ocrJob=null;clearTimeout(job.timer);window.removeEventListener?.('message',job.handler);job.frame.remove?.();if($('ocrCancel'))$('ocrCancel').hidden=true;if($('ocrOpen'))$('ocrOpen').disabled=false;if($('ocrExample'))$('ocrExample').disabled=false}if(msg&&$('ocrStatus'))$('ocrStatus').textContent=msg}
 function startOcr(file,example=false){
  if(!file||!file.type?.startsWith('image/')||file.size>12*1024*1024){$('ocrStatus').textContent='Escolha uma imagem de até 12 MB.';return}
- if(!$('app')||$('app').hidden||busy||!currentUser||!permission(role,mode)||(mode==='driver'&&$('arrivalPanel').hidden))return;
+ if(!$('app')||$('app').hidden||busy||!currentUser||!permission(role,mode)||(mode==='driver'&&$('arrivalPanel').hidden)||(mode==='fiscal'&&$('lookupPanel').hidden))return;
  if(mode==='driver')driverView++;
  cancelOcr();const initial=$('plate').value,g=epoch,frame=document.createElement('iframe');frame.hidden=true;frame.referrerPolicy='no-referrer';frame.setAttribute('sandbox','allow-scripts');frame.setAttribute('title','Motor OCR isolado');frame.src='./piloto-ocr.html?v=13';
  $('ocrStatus').textContent='Preparando leitura local…';$('ocrCancel').hidden=false;$('ocrOpen').disabled=true;if($('ocrExample'))$('ocrExample').disabled=true;
@@ -129,7 +137,7 @@ function startOcr(file,example=false){
   if(kind==='preparing'){$('ocrStatus').textContent='Preparando e melhorando o contraste da imagem…';return}
   if(/^reading[1-3]$/.test(kind)){$('ocrStatus').textContent='Lendo cartão fictício • tentativa '+kind.slice(-1)+' de 3…';return}
   if(example&&kind==='done'){cancelOcr(plate==='TST0A03'?'Teste digital aprovado: TST0A03. Agora fotografe o cartão na tela do computador. Nenhum registro foi criado.':'Teste digital: leitura divergente; tente novamente ou digite manualmente.');return}
-  if(kind==='done'&&typeof plate==='string'&&ocrTestPlate(plate)===plate&&$('plate').value===initial){$('plate').value=plate;cancelOcr(adjusted===true?'Sugestão com ajuste de caracteres semelhantes. Confira letra por letra antes de confirmar.':'Leitura sugerida. Confira os caracteres e confirme manualmente.');$('plate').focus?.()}
+  if(kind==='done'&&typeof plate==='string'&&ocrTestPlate(plate)===plate&&$('plate').value===initial){$('plate').value=plate;cancelOcr(adjusted===true?'Sugestão com ajuste de caracteres semelhantes. Confira letra por letra antes de confirmar.':'Leitura sugerida. Confira os caracteres e confirme manualmente.');if(mode==='fiscal'){$('fiscalReview').hidden=false;$('lookup').scrollIntoView({block:'nearest'});$('lookup').focus?.({preventScroll:true})}else $('plate').focus?.()}
   else cancelOcr(kind==='done'?'O campo foi alterado. Confira ou digite manualmente.':kind==='empty'?'Não reconheceu o cartão. Aproxime a câmera, centralize os caracteres e tente novamente ou digite manualmente.':kind==='multiple'?'Mais de um código TST possível. Fotografe somente um cartão ou digite manualmente.':kind==='image-error'?'Não foi possível abrir a imagem. Tente outra foto ou digite manualmente.':'Leitura indisponível. Confira a internet ou digite manualmente.');
  };
  const timer=setTimeout(()=>cancelOcr('Tempo de leitura excedido. Digite manualmente ou tente novamente.'),90000);
@@ -141,11 +149,11 @@ if(mode==='driver'||mode==='fiscal'){
  $('ocrOpen').onclick=()=>{if(!busy){if(mode==='driver')driverView++;$('ocrFile').click()}};
  $('ocrFile').onchange=()=>{const file=$('ocrFile').files?.[0];$('ocrFile').value='';if(file)startOcr(file)};
  $('ocrExample').onclick=async()=>{
-  if(busy||ocrJob||!currentUser||$('app').hidden||!permission(role,mode)||(mode==='driver'&&$('arrivalPanel').hidden))return;
+  if(busy||ocrJob||!currentUser||$('app').hidden||!permission(role,mode)||(mode==='driver'&&$('arrivalPanel').hidden)||(mode==='fiscal'&&$('lookupPanel').hidden))return;
   if(mode==='driver')driverView++;
-  const g=epoch,button=$('ocrExample');button.disabled=true;$('ocrStatus').textContent='Abrindo cartão fictício de referência…';
-  try{const r=await fetch('./piloto-cartao-teste.png?v=13',{cache:'no-store',credentials:'omit'});if(!r.ok)throw Error('imagem');const file=await r.blob();if(g===epoch&&!ocrJob&&!busy)startOcr(file,true)}
-  catch{if(g===epoch&&!ocrJob)$('ocrStatus').textContent='Não foi possível abrir o cartão digital. Confira a internet.'}
+  const g=epoch,view=driverView,button=$('ocrExample');button.disabled=true;$('ocrStatus').textContent='Abrindo cartão fictício de referência…';
+  try{const r=await fetch('./piloto-cartao-teste.png?v=13',{cache:'no-store',credentials:'omit'});if(!r.ok)throw Error('imagem');const file=await r.blob();if(g===epoch&&view===driverView&&!ocrJob&&!busy)startOcr(file,true)}
+  catch{if(g===epoch&&view===driverView&&!ocrJob)$('ocrStatus').textContent='Não foi possível abrir o cartão digital. Confira a internet.'}
   finally{if(!ocrJob)button.disabled=false}
  };
  $('ocrCancel').onclick=()=>cancelOcr('Leitura cancelada. Digite a placa de teste manualmente.');
@@ -187,12 +195,41 @@ if(mode==='driver'){
   await recover(uid,p,g,true);notice('Declaração de teste registrada. Não constitui comprovante de compra.','ok')
  });
 }
+const fiscalLabels={active:'No prazo na consulta',expired:'Prazo encerrado na consulta',missing:'Sem registro na consulta'};
+function openFiscalLookup(plate='',camera=false){
+ if(busy||!currentUser||!permission(role,'fiscal')||$('app').hidden)return;
+ clearResult();$('plate').value=testPlate(plate)?normalizePlate(plate):'';
+ $('ocrStatus').textContent='Fotografe somente um cartão fictício TST ou digite a placa.';
+ notice(camera?'Fotografe somente o próximo cartão fictício.':'Confira e informe a placa fictícia para uma nova consulta.');
+ $('lookupPanel').scrollIntoView({block:'start',behavior:'auto'});
+ if(camera){if(!navigator.onLine){notice('Conecte-se à internet antes de consultar.','error');return}$('ocrFile').click()}
+ else $('plate').focus?.({preventScroll:true});
+}
+function renderFiscalHistory(){
+ if(mode!=='fiscal')return;
+ const st=fiscalSessionStats(fiscalHistory);
+ for(const [id,n] of [['sessionCount',st.total],['sessionActive',st.active],['sessionExpired',st.expired],['sessionMissing',st.missing]])$(id).textContent=String(n);
+ const filter=$('historyFilter').value,rows=fiscalHistory.filter(r=>!filter||r.state===filter);
+ $('historyCount').textContent=rows.length+' de '+st.total+' consultas concluídas nesta página';
+ $('fiscalHistoryRows').replaceChildren();
+ for(const item of rows){
+  const el=node('article'),info=node('div'),badge=node('span',fiscalLabels[item.state],'badge '+(item.state==='active'?'good':item.state==='expired'?'expired':''));
+  info.append(node('strong',item.plate),node('p',dateTime(item.at)+' • horário da auditoria','muted tiny'),badge);if(item.declared)info.append(node('p','Cartão declarado • não verificado','muted tiny'));
+  const btn=node('button','Preparar nova consulta','secondary');btn.type='button';btn.onclick=()=>openFiscalLookup(item.plate);
+  el.append(info,btn);$('fiscalHistoryRows').append(el)
+ }
+ if(!rows.length)$('fiscalHistoryRows').append(node('p',st.total?'Nenhuma consulta com este filtro.':'Nenhuma consulta concluída nesta página.','muted'));
+}
 if(mode==='fiscal'){
- $('newLookup').onclick=()=>{if(busy)return;clearResult();$('plate').value='';notice('Informe a próxima placa fictícia.');$('lookupPanel').scrollIntoView({block:'start'});$('plate').focus?.()};
+ $('newLookup').onclick=()=>openFiscalLookup();
+ $('newScan').onclick=()=>openFiscalLookup('',true);
+ $('historyToLookup').onclick=()=>openFiscalLookup();
+ $('historyFilter').onchange=renderFiscalHistory;
+ $('plate').oninput=()=>{$('fiscalReview').hidden=true};
  $('repeatLookup').onclick=()=>{if(!busy)$('lookupForm').onsubmit({preventDefault(){}})};
  $('lookupForm').onsubmit=e=>{e.preventDefault();action(async g=>{
   const uid=requireSession(),p=inputPlate();clearResult();notice('Registrando auditoria e consultando…');
-  const auditRef=doc(col('auditoria')),grantRef=ref('consultas',uid),batch=writeBatch(db);
+  const auditRef=doc(col('auditoria')),grantRef=ref('consultas',uid),batch=writeBatch(db),sentAt=performance.now();
   batch.set(auditRef,{uid,placa:p,quando:serverTimestamp()});
   batch.set(grantRef,{placa:p,quando:serverTimestamp(),auditoriaId:auditRef.id});
   await batch.commit();guard(g);
@@ -204,11 +241,16 @@ if(mode==='fiscal'){
    const s=await tx.get(ref('registros',p));
    return {grant,s};
   });guard(g);online();
-  fiscalChecked=grant.quando?.toMillis();clockAt(fiscalChecked);
+  fiscalChecked=grant.quando?.toMillis();if(!Number.isFinite(fiscalChecked))throw Error('Horário da auditoria indisponível.');
+  // A margem do percurso completo é conservadora; não prolonga a janela de referência por latência.
+  clockAt(fiscalChecked+Math.max(0,performance.now()-sentAt));
+  record=s.exists()?asRecord(s):null;
   $('resultPlate').textContent=p;$('checkedAt').textContent='Consulta auditada em '+dateTime(fiscalChecked)+' • horário do servidor.';
-  $('resultDetails').hidden=!s.exists();$('lookupResult').hidden=false;$('lookupPanel').hidden=true;
-  if(s.exists()){record=asRecord(s);fillDetails(record);$('elapsed').textContent=mmss(Math.max(0,fiscalChecked-record.start),false);tick()}
+  $('resultDetails').hidden=!record;$('lookupResult').hidden=false;$('lookupPanel').hidden=true;
+  $('fiscalOutcome').textContent=record?'Registro de teste localizado. Cartão e quadra são declarações, não comprovantes.':'Nenhum registro de teste foi localizado na consulta. Isso não caracteriza infração.';
+  if(record){fillDetails(record);$('elapsed').textContent=mmss(Math.max(0,fiscalChecked-record.start),false)}
   else styleStatus($('resultStatus'),'Nenhum registro de teste localizado','');
+  tick();fiscalHistory=[{id:auditRef.id,plate:p,at:fiscalChecked,...fiscalSnapshot(record,fiscalChecked)},...fiscalHistory].slice(0,50);renderFiscalHistory();
   notice('Consulta registrada na auditoria.','ok');$('lookupResult').scrollIntoView({block:'start',behavior:'auto'});
  })};
 }
@@ -220,8 +262,8 @@ async function loadAdmin(g){
  const [on,users,records,audits]=await Promise.all([activeConfig(),getDocsFromServer(col('usuarios')),getDocsFromServer(query(col('registros'),limit(2000))),getDocsFromServer(query(col('auditoria'),orderBy('quando','desc'),limit(50)))]);guard(g);
  await syncClock(uid,g);showConfig(on);
  adminRows=records.docs.map(asRecord);adminNames=new Map([[ADMIN,'Gestor SEMOB']]);for(const item of users.docs){const u=item.data();adminNames.set(item.id,u.nome||item.id)}
- adminAudits=audits.docs.map(item=>item.data());adminRefreshAt=now();renderDashboard();renderAudit();
- adminAccounts=users.docs.map(s=>({id:s.id,...s.data()}));renderAccounts();
+ adminAudits=audits.docs.map(item=>{const r=item.data();return {uid:r.uid,plate:r.placa,at:r.quando?.toMillis?.()}}).filter(r=>typeof r.uid==='string'&&testPlate(r.plate)&&Number.isFinite(r.at));adminRefreshAt=now();
+ adminAccounts=users.docs.map(s=>({id:s.id,...s.data()}));renderDashboard();updateAuditAgents();renderAudit();renderAccounts();
 }
 function renderAccounts(){
  const rows=filterAccounts(adminAccounts,$('roleSearch').value,$('roleFilter').value,$('roleState').value);
@@ -235,7 +277,31 @@ function renderAccounts(){
 function bars(id,counts,label,empty){const el=$(id);el.replaceChildren();const max=Math.max(1,...Object.values(counts));for(const [key,n] of Object.entries(counts).sort(([a],[b])=>a.localeCompare(b))){const row=node('div',undefined,'bar-row'),bar=node('span');bar.style.width=Math.round(n/max*100)+'%';row.append(node('span',label(key)),bar,node('strong',String(n)));el.append(row)}if(!el.children.length)el.append(node('p',empty,'muted'))}
 function renderDashboard(){if(mode!=='admin'||role!=='admin'||!anchor||$('app').hidden)return;const time=now(),st=zoneStats(adminRows,time);for(const [id,n] of [['countAll',st.total],['countActive',st.active],['countExpired',st.expired],['countDeclared',st.declared]])$(id).textContent=String(n);$('statsAsOf').textContent='Dados consultados em '+dateTime(adminRefreshAt)+(st.total===2000?' • amostra limitada a 2.000 registros':' • treinamento')+(!navigator.onLine?' • offline: sem atualização':'');bars('blockStats',st.blocks,q=>'Quadra '+q,'Nenhum registro de treinamento ainda.');bars('hourStats',hourCounts(adminRows),h=>h+'h','Nenhuma chegada registrada.');renderReport()}
 function agentName(uid){return adminNames.get(uid)||'Conta '+uid}
-function renderAudit(){const counts=new Map();$('audit').replaceChildren();for(const r of adminAudits){counts.set(r.uid,(counts.get(r.uid)||0)+1);const el=node('article');el.append(node('strong',r.placa),node('p','Consulta em '+dateTime(r.quando.toMillis())+' • '+agentName(r.uid),'muted tiny'),node('small','UID: '+r.uid));$('audit').append(el)}if(!adminAudits.length)$('audit').append(node('p','Nenhuma consulta auditada.','muted'));$('agentStats').replaceChildren();for(const [uid,n] of [...counts].sort((a,b)=>b[1]-a[1]))$('agentStats').append(node('article',agentName(uid)+' • '+n+' consulta(s)'));if(!counts.size)$('agentStats').append(node('p','Nenhuma consulta no histórico recente.','muted'));$('auditCount').textContent=String(adminAudits.length);$('auditAgents').textContent=String(counts.size)}
+const auditFilterIds=['auditAgent','auditPlate','auditFrom','auditTo'];
+function updateAuditAgents(){
+ const el=$('auditAgent'),selected=el.value,ids=new Set([ADMIN,...adminAccounts.filter(a=>a.perfil==='fiscal').map(a=>a.id),...adminAudits.map(a=>a.uid)]);if(selected)ids.add(selected);
+ el.replaceChildren();const all=node('option','Todos');all.value='';el.append(all);
+ for(const uid of [...ids].sort((a,b)=>agentName(a).localeCompare(agentName(b),'pt-BR'))){const op=node('option',agentName(uid));op.value=uid;el.append(op)}
+ el.value=selected;
+}
+function auditFilters(){return {agent:$('auditAgent').value,plate:$('auditPlate').value,from:brDate($('auditFrom').value),to:brDate($('auditTo').value)}}
+function renderAudit(){
+ if(role!=='admin'||mode!=='admin'||!anchor)return false;
+ const f=auditFilters(),invalid=f.from===null||f.to===null||!!(f.from&&f.to&&f.from>f.to);
+ $('auditFilterError').hidden=!invalid;$('auditFilterError').textContent=invalid?'Informe um período válido (DD/MM/AAAA).':'';
+ filteredAudits=invalid?[]:filterAudits(adminAudits,f);const st=auditStats(filteredAudits);
+ $('auditAsOf').textContent='Base consultada em '+dateTime(adminRefreshAt)+' • '+adminAudits.length+' de até 50 tentativas recentes'+(!navigator.onLine?' • offline: sem atualização':'');
+ $('auditScope').textContent=invalid?'Corrija o período para consultar.':st.total+' de '+adminAudits.length+' tentativas • '+(f.agent?agentName(f.agent):'Todas as contas')+' • '+(displayDay(f.from)||'Início')+' a '+(displayDay(f.to)||'fim')+(f.plate?' • placa: '+normalizePlate(f.plate):'');
+ for(const [id,n] of [['auditCount',st.total],['auditAgents',st.agents.size],['auditPlates',st.plates],['auditRepeats',st.repeated]])$(id).textContent=String(n);
+ $('audit').replaceChildren();$('agentStats').replaceChildren();
+ for(const r of filteredAudits){const el=node('article');el.append(node('strong',r.plate),node('p','Tentativa auditada em '+dateTime(r.at)+' • '+agentName(r.uid),'muted tiny'),node('small','UID: '+r.uid));$('audit').append(el)}
+ if(!filteredAudits.length)$('audit').append(node('p',invalid?'Período inválido.':'Nenhuma tentativa na seleção.','muted'));
+ for(const [uid,n] of [...st.agents].sort((a,b)=>agentName(a[0]).localeCompare(agentName(b[0]),'pt-BR'))){const el=node('article'),btn=node('button','Ver consultas','secondary');btn.type='button';btn.onclick=()=>{$('auditAgent').value=uid;renderAudit()};el.append(node('strong',agentName(uid)+' • '+n+' consulta(s)'),node('p','UID: '+uid,'muted tiny'),btn);$('agentStats').append(el)}
+ if(!st.agents.size)$('agentStats').append(node('p','Nenhuma conta na seleção.','muted'));
+ bars('auditHours',st.hours,h=>h+'h','Nenhuma tentativa na seleção.');
+ $('exportAudit').disabled=busy||invalid||!filteredAudits.length;
+ return !invalid
+}
 const filterIds=['filterFrom','filterTo','filterPlate','filterBlock','filterStatus'];
 function filterValues(){const f=Object.fromEntries(['from','to','plate','block','status'].map((k,i)=>[k,$(filterIds[i]).value]));f.from=brDate(f.from);f.to=brDate(f.to);return f}
 function dateMask(el){const digits=el.value.replace(/\D/g,'').slice(0,8);el.value=digits.slice(0,2)+(digits.length>2?'/'+digits.slice(2,4):'')+(digits.length>4?'/'+digits.slice(4):'')}
@@ -253,11 +319,22 @@ function renderReport(){
  $('recordsBody').replaceChildren();for(const r of reportRows){const tr=node('tr');for(const [i,v] of reportCells(r,reportAt).entries()){const td=node('td');if(i===4){td.className='status-cell';td.append(node('span',v,'badge '+(v==='No prazo'?'good':'expired')))}else td.textContent=v;tr.append(td)}$('recordsBody').append(tr)}$('noRecords').hidden=invalid||reportRows.length!==0;
  return !invalid;
 }
-function exportBook(){if(role!=='admin'||!anchor||!renderReport())return;const headers=['Placa de teste','Quadra','Chegada','Prazo de referência','Situação','Cartão declarado'];const bytes=makeWorkbook([{name:'Registros',rows:[['SEMOB - Zona Azul 360 - TREINAMENTO'],[$('reportMeta').textContent],[$('recordCount').textContent],headers,...reportRows.map(r=>reportCells(r,reportAt))]},{name:'Auditoria recente',rows:[['Últimas 50 consultas, independente dos filtros de registros'],['Placa de teste','Horário','Agente','UID'],...adminAudits.map(r=>[r.placa,dateTime(r.quando.toMillis()),agentName(r.uid),r.uid])]}]);const url=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})),a=node('a');a.href=url;a.download='ZonaAzul360-treinamento-'+localDay(reportAt)+'.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function downloadBook(sheets,filename){
+ const bytes=makeWorkbook(sheets),url=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})),a=node('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
+}
+function exportBook(){if(role!=='admin'||!anchor||!renderReport())return;downloadBook([{name:'Registros',rows:[['SEMOB - Zona Azul 360 - TREINAMENTO'],[$('reportMeta').textContent],[$('recordCount').textContent],['Placa de teste','Quadra','Chegada','Prazo de referência','Situação','Cartão declarado'],...reportRows.map(r=>reportCells(r,reportAt))]},{name:'Auditoria recente',rows:[['Últimas 50 tentativas, independente dos filtros de registros'],['Placa de teste','Horário','Agente','UID'],...adminAudits.map(r=>[r.plate,dateTime(r.at),agentName(r.uid),r.uid])]}],'ZonaAzul360-treinamento-'+localDay(reportAt)+'.xlsx')}
+function exportAuditBook(){if(role!=='admin'||!anchor||!renderAudit()||!filteredAudits.length)return;
+ const st=auditStats(filteredAudits);
+ downloadBook([{name:'Auditoria filtrada',rows:[['SEMOB - Zona Azul 360 - TREINAMENTO'],[$('auditAsOf').textContent],[$('auditScope').textContent],['Tentativas autorizadas; o resultado da leitura não consta na trilha.'],['Total',st.total,'Contas',st.agents.size,'Placas',st.plates,'Consultas adicionais',st.repeated],['Placa de teste','Horário do servidor','Agente','UID'],...filteredAudits.map(r=>[r.plate,dateTime(r.at),agentName(r.uid),r.uid])]}],'ZonaAzul360-auditoria-treinamento-'+localDay(now())+'.xlsx')
+}
 if(mode==='admin'){
  for(const q of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'){const op=node('option','Quadra '+q);op.value=q;$('filterBlock').append(op)}
  for(const id of filterIds)$(id).oninput=()=>{if(id==='filterFrom'||id==='filterTo')dateMask($(id));renderReport()};
  for(const id of ['roleSearch','roleFilter','roleState'])$(id).oninput=renderAccounts;
+ for(const id of auditFilterIds){$(id).oninput=()=>{if(id==='auditFrom'||id==='auditTo')dateMask($(id));renderAudit()};$(id).onchange=$(id).oninput}
+ $('clearAuditFilters').onclick=()=>{for(const id of auditFilterIds)$(id).value='';renderAudit()};
+ $('exportAudit').onclick=()=>{if(!busy)exportAuditBook()};
+ $('refreshAudit').onclick=()=>action(async g=>{await loadAdmin(g);notice('Auditoria e painel atualizados.','ok')});
  $('clearFilters').onclick=()=>{for(const id of filterIds)$(id).value='';renderReport()};
  $('exportExcel').onclick=()=>{if(!busy&&role==='admin')exportBook()};
  $('exportPdf').onclick=()=>{if(!busy&&role==='admin'&&renderReport())window.print()};
@@ -272,8 +349,8 @@ if(mode==='admin'){
  })};
  $('clearRole').onclick=()=>$('roleForm').reset();
 }
-window.addEventListener('offline',()=>{if(mode==='fiscal'){clearResult();notice('Sem conexão: a fiscalização exige nova consulta ao servidor.','error')}else if(mode==='driver'){notice('Sem conexão: somente a contagem do registro já confirmado pode continuar.','error');if($('declare'))$('declare').disabled=true;tick()}else notice('Sem conexão. Não execute alterações até reconectar.','error')});
-window.addEventListener('online',()=>{if(mode==='driver'&&record){controls(busy);refreshDriver();tick()}else notice('Conexão restabelecida. Atualize ou faça uma nova consulta.')});
+window.addEventListener('offline',()=>{if(mode==='fiscal'){clearResult();fiscalHistory=[];renderFiscalHistory();notice('Sem conexão: a fiscalização exige nova consulta ao servidor.','error')}else if(mode==='driver'){notice('Sem conexão: somente a contagem do registro já confirmado pode continuar.','error');if($('declare'))$('declare').disabled=true;tick()}else {notice('Sem conexão. Não execute alterações até reconectar.','error');if(role==='admin')renderAudit()}});
+window.addEventListener('online',()=>{if(mode==='driver'&&record){controls(busy);refreshDriver();tick()}else {notice('Conexão restabelecida. Atualize ou faça uma nova consulta.');if(mode==='admin'&&role==='admin')renderAudit()}});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;tick();refreshDriver()});
 setInterval(tick,500);
 try{await setPersistence(auth,browserSessionPersistence);onAuthStateChanged(auth,u=>{const g=++epoch;authorize(u,g)})}catch(e){notice(message(e),'error');$('login').hidden=true}

@@ -38,3 +38,23 @@
  .report-brand img{width:45px;height:55px}.report-brand h2{font-size:18px}
 }
 @media print{body[data-mode="admin"] .report-brand img{width:48px;height:58px}body[data-mode="admin"] .report-summary{border:1px solid #ddd}body[data-mode="admin"] #filterError{display:none!important}body[data-mode="admin"] .status-cell .badge{padding:0;background:transparent;color:#222}}
+
+/* V15 — consulta consecutiva e histórico de treinamento. */
+#lookupPanel,#lookupResult,#fiscalHistory,#auditPanel{scroll-margin-top:12px}
+.compact-link{font-size:13px;min-height:38px;padding:7px 12px}
+.fiscal-next{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.fiscal-next button{min-width:0;line-height:1.2}
+.fiscal-outcome{font-weight:650;margin:12px 0 4px}
+.ocr-review{background:#eff6ff;border:1px solid #b6d4f0;border-radius:10px;padding:10px;font-size:14px;color:#123e64}
+#fiscalHistory .stats,#auditPanel .stats{margin:12px 0}
+#fiscalHistory .stats strong,#auditPanel .stats strong{font-variant-numeric:tabular-nums}
+#fiscalHistory .list article{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+#fiscalHistory .list article p{margin:4px 0}
+#fiscalHistory .list article button{font-size:13px;min-height:40px;padding:8px}
+#fiscalHistory .list article .badge{white-space:normal}
+.audit-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+.audit-kpis small{display:block;min-height:2.9em}
+#auditPanel .cols{margin-top:18px}
+#auditPanel .list article p{margin:4px 0}
+@media(max-width:700px){.audit-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.audit-kpis small{min-height:2.7em}}
+@media(max-width:420px){#lookupResult .fiscal-next{grid-template-columns:1fr}#fiscalHistory .list article{grid-template-columns:1fr}#fiscalHistory .list article button{width:100%}.compact-link{font-size:12px}}

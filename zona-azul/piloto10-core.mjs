@@ -74,3 +74,26 @@ export function filterAccounts(rows,search,profile,state){
  const q=String(search??'').trim().toLocaleLowerCase('pt-BR');
  return rows.filter(r=>(!q||[r.nome,r.id].some(v=>String(v??'').toLocaleLowerCase('pt-BR').includes(q)))&&(!profile||r.perfil===profile)&&(!state||(state==='active'?r.ativo===true:r.ativo!==true)));
 }
+
+// V15: indicadores limitados à amostra carregada; nunca inferem infração.
+export function fiscalSnapshot(record,at){
+ if(!record)return {state:'missing',declared:false};
+ return {state:timeState(record.start,at).remaining>0?'active':'expired',declared:record.declared!==null&&record.declared<=at};
+}
+export function fiscalSessionStats(rows){
+ const count={total:rows.length,active:0,expired:0,missing:0};
+ for(const row of rows)if(['active','expired','missing'].includes(row.state))count[row.state]++;
+ return count;
+}
+export function filterAudits(rows,filter){
+ const plate=normalizePlate(filter.plate||'');
+ return rows.filter(r=>{
+  const day=localDay(r.at);
+  return (!filter.agent||r.uid===filter.agent)&&(!plate||r.plate.includes(plate))&&(!filter.from||day>=filter.from)&&(!filter.to||day<=filter.to)
+ }).sort((a,b)=>b.at-a.at);
+}
+export function auditStats(rows){
+ const agents=new Map(),plates=new Set(),hours={};
+ for(const r of rows){agents.set(r.uid,(agents.get(r.uid)||0)+1);plates.add(r.plate);const hour=localHour(r.at);hours[hour]=(hours[hour]||0)+1}
+ return {total:rows.length,agents,plates:plates.size,repeated:rows.length-plates.size,hours};
+}

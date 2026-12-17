@@ -30,3 +30,19 @@ assert.equal(new DataView(wb.buffer).getUint32(0,true),0x04034b50);
 assert.match(new TextDecoder().decode(wb),/t="inlineStr"/);
 assert.match(new TextDecoder().decode(wb),/=1\+2 &amp; &lt;teste&gt;/);
 console.log('PASS: V11 filtros, datas locais, quadras QR e workbook XLSX sem fórmulas.');
+
+// V15: contagens do histórico não confundem tentativas com resultados nem usam o fuso do aparelho.
+{
+ const {fiscalSnapshot,fiscalSessionStats,filterAudits,auditStats}=await import('../../zona-azul/piloto10-core.mjs');
+ const at=Date.parse('2026-12-17T03:30:00Z');
+ assert.deepEqual(fiscalSnapshot(null,at),{state:'missing',declared:false});
+ assert.deepEqual(fiscalSnapshot({start:at-15*60000,declared:null},at),{state:'expired',declared:false});
+ assert.deepEqual(fiscalSnapshot({start:at-60000,declared:at+100},at),{state:'active',declared:false});
+ assert.deepEqual(fiscalSessionStats([{state:'active'},{state:'missing'},{state:'expired'},{state:'expired'}]),{total:4,active:1,expired:2,missing:1});
+ const rows=[{uid:'a',plate:'TST0A01',at},{uid:'a',plate:'TST0A01',at:at+1000},{uid:'b',plate:'TST0A02',at:at-3600000}];
+ assert.equal(filterAudits(rows,{from:'2026-12-17',to:'2026-12-17'}).length,2);
+ assert.equal(filterAudits(rows,{agent:'b',plate:'tst-0a02'}).length,1);
+ const st=auditStats(rows);assert.equal(st.total,3);assert.equal(st.agents.size,2);assert.equal(st.plates,2);assert.equal(st.repeated,1);assert.equal(st.hours['00'],2);assert.equal(st.hours['23'],1);
+ assert.equal(auditStats([]).total,0);
+ console.log('PASS: V15 histórico de referência, filtros de auditoria, fuso municipal e indicadores operacionais.');
+}
