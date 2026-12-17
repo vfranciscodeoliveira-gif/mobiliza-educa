@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {normalizePlate,testPlate,permission,timeState,mmss,zoneStats,LIMIT_MS} from '../../zona-azul/piloto10-core.mjs';
+import {normalizePlate,testPlate,permission,timeState,mmss,zoneStats,LIMIT_MS,localDay,localHour,filterRecords,hourCounts,qrBlocks,makeWorkbook} from '../../zona-azul/piloto10-core.mjs';
 assert.equal(normalizePlate(' tst-0a01 '),'TST0A01');
 for(const p of ['TST0001','TST0A01','tst-9z99'])assert(testPlate(p));
 for(const p of ['ABC1234','TST000','TST0A011','TSTAA11','TST/1234','TST0Ä01'])assert(!testPlate(p));
@@ -15,3 +15,18 @@ assert.equal(timeState(start,start+1000000).remaining,0);
 assert.equal(mmss(900000),'15:00');assert.equal(mmss(1),'00:01');assert.equal(mmss(1001,false),'00:01');
 assert.deepEqual(zoneStats([{block:'A',start,declared:null},{block:'A',start:start-1000000,declared:1},{block:'Z',start,declared:null}],start),{active:2,expired:1,declared:1,total:3,blocks:{A:2,Z:1}});
 console.log('PASS: formatos de teste, perfis, cronômetro, limites e estatísticas.');
+
+
+const at=Date.parse('2026-12-17T02:55:00Z'),row={plate:'TST0A01',block:'A',start:at,declared:null},rows=[row,{...row,plate:'TST0A02',block:'B',declared:at,start:at+600000}];
+assert.equal(localDay(at),'2026-12-16');assert.equal(localHour(at),'23');
+assert.deepEqual(hourCounts(rows),{'23':1,'00':1});
+assert.equal(filterRecords(rows,{from:'2026-12-17'},at+1000).length,1);
+assert.deepEqual(filterRecords(rows,{plate:'tst-0a01',block:'A',status:'expired'},at+900001),[row]);
+assert.equal(filterRecords(rows,{status:'declared'},at).length,1);
+assert.deepEqual(qrBlocks({placas:[{id:'ZA-001',status:'instalada',lat:1,lng:2,quadras:['B','A','B','BAD']}]},'ZA-001'),['A','B']);
+assert.deepEqual(qrBlocks({placas:[{id:'ZA-001',status:'planejada',lat:1,lng:2,quadras:['A']}]},'ZA-001'),[]);
+const wb=makeWorkbook([{name:'Registros',rows:[['Placa','Agente'],['TST0A01','=1+2 & <teste>']]}]);
+assert.equal(new DataView(wb.buffer).getUint32(0,true),0x04034b50);
+assert.match(new TextDecoder().decode(wb),/t="inlineStr"/);
+assert.match(new TextDecoder().decode(wb),/=1\+2 &amp; &lt;teste&gt;/);
+console.log('PASS: V11 filtros, datas locais, quadras QR e workbook XLSX sem fórmulas.');
