@@ -84,21 +84,23 @@ $('logout').onclick=async()=>{try{await signOut(auth)}catch(e){notice(message(e)
 async function suggestBlock(g){const id=new URLSearchParams(location.search).get('placa');if(!/^ZA-[0-9]{3,6}$/.test(id||''))return;try{const snap=await getDocFromServer(doc(db,'za360_placas','catalogo'));guard(g);const blocks=qrBlocks(JSON.parse(snap.data()?.payload||'null'),id);if(!blocks.length)return;$('quadraHint').hidden=false;$('quadraHint').textContent='Placa '+id+' • '+(blocks.length===1?'sugestão: Quadra '+blocks[0]:'quadras de referência: '+blocks.join(', '))+'. Confirme a quadra em que estacionou.';if(blocks.length===1&&!$('block').value)$('block').value=blocks[0]}catch{}}
 // OCR opcional: a foto permanece em uma janela isolada; apenas um TST válido retorna.
 let ocrJob=null;
-function cancelOcr(msg=''){if(ocrJob){const job=ocrJob;ocrJob=null;clearTimeout(job.timer);window.removeEventListener?.('message',job.handler);job.frame.remove?.();if($('ocrCancel'))$('ocrCancel').hidden=true;if($('ocrOpen'))$('ocrOpen').disabled=false}if(msg&&$('ocrStatus'))$('ocrStatus').textContent=msg}
-function startOcr(file){
+function cancelOcr(msg=''){if(ocrJob){const job=ocrJob;ocrJob=null;clearTimeout(job.timer);window.removeEventListener?.('message',job.handler);job.frame.remove?.();if($('ocrCancel'))$('ocrCancel').hidden=true;if($('ocrOpen'))$('ocrOpen').disabled=false;if($('ocrExample'))$('ocrExample').disabled=false}if(msg&&$('ocrStatus'))$('ocrStatus').textContent=msg}
+function startOcr(file,example=false){
  if(!file||!file.type?.startsWith('image/')||file.size>12*1024*1024){$('ocrStatus').textContent='Escolha uma imagem de até 12 MB.';return}
  if(!$('app')||$('app').hidden||busy||!currentUser||!permission(role,mode))return;
- cancelOcr();const initial=$('plate').value,g=epoch,frame=document.createElement('iframe');frame.hidden=true;frame.referrerPolicy='no-referrer';frame.setAttribute('sandbox','allow-scripts');frame.setAttribute('title','Motor OCR isolado');frame.src='./piloto-ocr.html?v=12';
- $('ocrStatus').textContent='Preparando leitura local…';$('ocrCancel').hidden=false;$('ocrOpen').disabled=true;
+ cancelOcr();const initial=$('plate').value,g=epoch,frame=document.createElement('iframe');frame.hidden=true;frame.referrerPolicy='no-referrer';frame.setAttribute('sandbox','allow-scripts');frame.setAttribute('title','Motor OCR isolado');frame.src='./piloto-ocr.html?v=13';
+ $('ocrStatus').textContent='Preparando leitura local…';$('ocrCancel').hidden=false;$('ocrOpen').disabled=true;if($('ocrExample'))$('ocrExample').disabled=true;
  const handler=e=>{
   if(!ocrJob||e.source!==frame.contentWindow||e.origin!=='null'||e.data?.type!=='za12-ocr'||g!==epoch)return;
-  const {kind,plate}=e.data;
+  const {kind,plate,adjusted}=e.data;
   if(kind==='loading'){$('ocrStatus').textContent='Carregando motor OCR pela internet…';return}
-  if(kind==='reading'){$('ocrStatus').textContent='Lendo cartão fictício no aparelho…';return}
-  if(kind==='done'&&typeof plate==='string'&&ocrTestPlate(plate)===plate&&$('plate').value===initial){$('plate').value=plate;cancelOcr('Leitura sugerida. Confira os caracteres e confirme manualmente.');$('plate').focus?.()}
-  else cancelOcr(kind==='done'?'O campo foi alterado. Confira ou digite manualmente.':kind==='empty'?'Nenhum cartão TST único identificado. Digite manualmente.':'Leitura indisponível. Digite a placa de teste manualmente.');
+  if(kind==='preparing'){$('ocrStatus').textContent='Preparando e melhorando o contraste da imagem…';return}
+  if(/^reading[1-3]$/.test(kind)){$('ocrStatus').textContent='Lendo cartão fictício • tentativa '+kind.slice(-1)+' de 3…';return}
+  if(example&&kind==='done'){cancelOcr(plate==='TST0A03'?'Teste digital aprovado: TST0A03. Agora fotografe o cartão na tela do computador. Nenhum registro foi criado.':'Teste digital: leitura divergente; tente novamente ou digite manualmente.');return}
+  if(kind==='done'&&typeof plate==='string'&&ocrTestPlate(plate)===plate&&$('plate').value===initial){$('plate').value=plate;cancelOcr(adjusted===true?'Sugestão com ajuste de caracteres semelhantes. Confira letra por letra antes de confirmar.':'Leitura sugerida. Confira os caracteres e confirme manualmente.');$('plate').focus?.()}
+  else cancelOcr(kind==='done'?'O campo foi alterado. Confira ou digite manualmente.':kind==='empty'?'Não reconheceu o cartão. Aproxime a câmera, centralize os caracteres e tente novamente ou digite manualmente.':kind==='multiple'?'Mais de um código TST possível. Fotografe somente um cartão ou digite manualmente.':kind==='image-error'?'Não foi possível abrir a imagem. Tente outra foto ou digite manualmente.':'Leitura indisponível. Confira a internet ou digite manualmente.');
  };
- const timer=setTimeout(()=>cancelOcr('Tempo de leitura excedido. Digite manualmente ou tente novamente.'),60000);
+ const timer=setTimeout(()=>cancelOcr('Tempo de leitura excedido. Digite manualmente ou tente novamente.'),90000);
  ocrJob={frame,handler,timer};window.addEventListener('message',handler);
  frame.onload=()=>{frame.onload=null;if(ocrJob?.frame===frame&&g===epoch)frame.contentWindow?.postMessage({type:'za12-ocr-file',file},'*')};
  document.body.append(frame);
@@ -106,6 +108,13 @@ function startOcr(file){
 if(mode==='driver'||mode==='fiscal'){
  $('ocrOpen').onclick=()=>{if(!busy)$('ocrFile').click()};
  $('ocrFile').onchange=()=>{const file=$('ocrFile').files?.[0];$('ocrFile').value='';if(file)startOcr(file)};
+ $('ocrExample').onclick=async()=>{
+  if(busy||ocrJob||!currentUser||$('app').hidden||!permission(role,mode))return;
+  const g=epoch,button=$('ocrExample');button.disabled=true;$('ocrStatus').textContent='Abrindo cartão fictício de referência…';
+  try{const r=await fetch('./piloto-cartao-teste.png?v=13',{cache:'no-store',credentials:'omit'});if(!r.ok)throw Error('imagem');const file=await r.blob();if(g===epoch&&!ocrJob&&!busy)startOcr(file,true)}
+  catch{if(g===epoch&&!ocrJob)$('ocrStatus').textContent='Não foi possível abrir o cartão digital. Confira a internet.'}
+  finally{if(!ocrJob)button.disabled=false}
+ };
  $('ocrCancel').onclick=()=>cancelOcr('Leitura cancelada. Digite a placa de teste manualmente.');
 }
 async function gpsSuggestion(g){
