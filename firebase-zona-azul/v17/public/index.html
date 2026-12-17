@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#103b60"><title>Zona Azul 360 · Homologação V17</title><link rel="stylesheet" href="./style.css"><script type="module" src="./app.js"></script></head>
+<body>
+<header><div class="wrap head"><div><a href="https://zonaazulprudente.web.app/">← Guia público</a><div class="small">SEMOB · Mobiliza Educa</div><h1>Zona Azul 360</h1></div><span class="tag">V17</span></div></header>
+<main class="wrap">
+<section class="warn"><strong>HOMOLOGAÇÃO — NÃO OPERACIONAL</strong><br>Somente as placas de demonstração indicadas. Nenhum registro autoriza estacionamento, substitui cartão ou gera autuação. Não informe placas reais.</section>
+<div id="blocked" class="card"><h2>Conectando ao ambiente seguro</h2><p id="bootText">Aguarde. Se esta mensagem permanecer, confira os emuladores e a conexão com as bibliotecas Firebase.</p></div>
+<div id="demo" hidden>
+<nav aria-label="Área"><button id="enterDriver" aria-pressed="false">Motorista</button><button id="enterStaff" aria-pressed="false">Equipe SEMOB</button><button id="logout">Sair da tela</button></nav>
+<p id="notice" role="status" aria-live="polite" class="notice" hidden></p>
+<section id="login" class="card" hidden><h2>Identificação da equipe</h2><p>Use a conta individual de homologação. O servidor determina seu perfil.</p>
+<form id="loginForm"><label for="email">E-mail</label><input id="email" type="email" autocomplete="username" required><label for="password">Senha</label><input id="password" type="password" autocomplete="current-password" required><button class="primary" type="submit">Entrar</button></form></section>
+<section id="driver" class="card" hidden><h2 id="driverHeading">Registrar chegada</h2>
+<p>Selecione ou digite uma das amostras. O horário será confirmado pelo servidor de homologação.</p>
+<p class="samples">TST0001 · TST0A02 · TST0B03 · TST0C04</p>
+<form id="driverForm">
+<label for="driverPlate">Placa de demonstração</label><input id="driverPlate" name="placa" maxlength="8" autocomplete="off" autocapitalize="characters" placeholder="TST0A02" required class="plate">
+<label class="camera">Fotografar cartão de teste<input type="file" id="driverCamera" accept="image/*" capture="environment"></label>
+<label for="quadra">Quadra declarada</label><select id="quadra" required><option value="">Selecione</option></select>
+<label class="check"><input type="checkbox" id="confirmed" required> Conferi os caracteres da placa.</label>
+<button class="primary" type="submit">Estacionar · simular</button>
+<button type="button" id="recover">Recuperar registro</button>
+</form></section>
+<section id="fiscal" class="card" hidden><h2>Consultar placa</h2><p>Conta individual de fiscal de homologação. Cada consulta será auditada, inclusive sem resultado.</p>
+<form id="fiscalForm"><label for="fiscalPlate">Placa de demonstração</label><input id="fiscalPlate" class="plate" placeholder="TST0A02" maxlength="8" required autocomplete="off" autocapitalize="characters"><label class="camera">Fotografar cartão de teste<input type="file" id="fiscalCamera" accept="image/*" capture="environment"></label><label class="check"><input type="checkbox" id="fiscalConfirmed" required> Conferi os caracteres da placa.</label><button type="submit" class="primary">Consultar e auditar</button></form></section>
+<section id="result" class="card" hidden tabindex="-1"><div id="status" class="status"></div><div id="resultPlate" class="plate panel"></div><div id="timer" class="timer"><strong id="remaining">--:--</strong><span>Tempo restante<br>de referência</span></div><dl><dt>Registro (servidor)</dt><dd id="start"></dd><dt>Prazo de referência</dt><dd id="deadline"></dd><dt>Quadra</dt><dd id="block"></dd><dt>Cartão declarado</dt><dd id="cardTime"></dd><dt>Encerramento</dt><dd id="end"></dd><dt>Saída conferida pelo fiscal</dt><dd id="exitConfirmed"></dd></dl><p id="auditTime" class="small"></p><div id="driverActions" class="actions"><a class="button primary" href="https://zonaazulprudente.web.app/" target="_blank" rel="noopener">Procurar pontos de venda</a><button id="declare">Informar aquisição do cartão</button><button id="finish" class="danger">Encerrar registro</button><button id="updateRecord">Atualizar registro</button><button id="newParking" class="primary" hidden>Registrar novo estacionamento</button><p id="exitHint" class="small" hidden></p></div><div id="fiscalActions" class="actions" hidden><label class="check"><input type="checkbox" id="observed"> Confirmei presencialmente a saída do veículo (simulação).</label><button id="confirmExit" class="primary">Confirmar saída e liberar novo registro</button></div><button id="another">Nova consulta / outro cartão de teste</button><p class="small">Estimativa de treinamento. O horário não comprova a chegada física nem a regularidade do estacionamento.</p></section>
+<section id="gestor" class="card" hidden><h2>Controle da homologação</h2><p id="operationState"></p><div class="actions"><button id="toggle" class="primary"></button><button id="refresh">Atualizar indicadores</button></div><div class="stats"><div>Registros<strong id="countReg">0</strong></div><div>Encerrados<strong id="countEnd">0</strong></div><div>Cartões declarados<strong id="countCard">0</strong></div><div>Consultas auditadas<strong id="countAudit">0</strong></div><div>Saídas confirmadas<strong id="countExit">0</strong></div></div><p class="small">A ativação neste painel só altera o ambiente isolado de homologação. O acesso oficial permanece bloqueado.</p></section>
+</div>
+<footer>Dúvidas? SEMOB (18) 3908-7011.</footer>
+</main></body></html>

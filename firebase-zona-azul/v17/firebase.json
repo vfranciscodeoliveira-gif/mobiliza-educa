@@ -1,0 +1,6 @@
+{
+  "functions":[{"source":"functions","codebase":"za17-homolog","ignore":["node_modules",".git","firebase-debug.log","*.test.mjs","seed-emulador.mjs"]}],
+  "firestore":{"rules":"firestore.rules"},
+  "hosting":{"public":"public","ignore":["firebase.json","**/.*","**/node_modules/**"],"headers":[{"source":"**","headers":[{"key":"Cache-Control","value":"no-store"},{"key":"X-Content-Type-Options","value":"nosniff"},{"key":"Referrer-Policy","value":"no-referrer"}]}]},
+  "emulators":{"auth":{"host":"127.0.0.1","port":9199},"firestore":{"host":"127.0.0.1","port":8180},"functions":{"host":"127.0.0.1","port":5101},"hosting":{"host":"127.0.0.1","port":5100},"ui":{"enabled":true,"host":"127.0.0.1","port":4100},"singleProjectMode":true}
+}

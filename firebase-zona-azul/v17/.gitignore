@@ -1,0 +1,5 @@
+functions/node_modules/
+functions/.secret.local
+firebase-debug.log
+*-debug.log
+.firebase/
