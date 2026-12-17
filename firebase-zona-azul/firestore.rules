@@ -42,17 +42,18 @@ service cloud.firestore {
     // Zona Azul 360 v10: ambiente exclusivamente de treinamento.
     // Nenhuma regra concede acesso público ao registro de veículos.
     function za10Role(role) {
-      return request.auth != null
-        && exists(/databases/$(database)/documents/za10_usuarios/$(request.auth.uid))
-        && get(/databases/$(database)/documents/za10_usuarios/$(request.auth.uid)).data.ativo == true
-        && get(/databases/$(database)/documents/za10_usuarios/$(request.auth.uid)).data.perfil == role;
+      return request.auth != null && za10RoleForUid(request.auth.uid, role);
+    }
+    function za10RoleForUid(uid, role) {
+      let usuario = get(/databases/$(database)/documents/za10_usuarios/$(uid));
+      return usuario != null && usuario.data.ativo == true && usuario.data.perfil == role;
     }
     function za10Motorista() { return admin() || za10Role('motorista-teste'); }
     function za10Fiscal() { return admin() || za10Role('fiscal'); }
     function za10Equipe() { return za10Motorista() || za10Fiscal(); }
     function za10Ativo() {
-      return exists(/databases/$(database)/documents/za10_config/piloto)
-        && get(/databases/$(database)/documents/za10_config/piloto).data.ativo == true;
+      let config = get(/databases/$(database)/documents/za10_config/piloto);
+      return config != null && config.data.ativo == true;
     }
     function za10PlacaTeste(placa) {
       return placa is string && placa.matches('TST[0-9]([0-9]|[A-Z])[0-9]{2}');
@@ -81,18 +82,18 @@ service cloud.firestore {
         && uid.matches('[A-Za-z0-9_-]{1,128}') && za10PerfilValido();
     }
     function za10ConsultaValida(placa) {
-      return exists(/databases/$(database)/documents/za10_consultas/$(request.auth.uid))
-        && get(/databases/$(database)/documents/za10_consultas/$(request.auth.uid)).data.placa == placa
-        && get(/databases/$(database)/documents/za10_consultas/$(request.auth.uid)).data.quando is timestamp
-        && get(/databases/$(database)/documents/za10_consultas/$(request.auth.uid)).data.quando <= request.time
-        && request.time < get(/databases/$(database)/documents/za10_consultas/$(request.auth.uid)).data.quando + duration.value(2, 'm');
+      let consulta = get(/databases/$(database)/documents/za10_consultas/$(request.auth.uid));
+      return consulta != null && consulta.data.placa == placa
+        && consulta.data.quando is timestamp
+        && consulta.data.quando <= request.time
+        && (request.time - consulta.data.quando) < duration.value(120, 's');
     }
     match /za10_registros/{placa} {
       // A consulta individual exige um registro de auditoria recente.
       // O motorista só lê seu próprio registro (não pode enumerar placas).
-      allow get: if za10Ativo() && (
-        (za10Fiscal() && za10ConsultaValida(placa))
-        || (za10Motorista() && resource.data.uid == request.auth.uid));
+      allow get: if za10Ativo() && za10Fiscal() && za10ConsultaValida(placa);
+      allow get: if za10Ativo() && za10Motorista()
+        && resource != null && resource.data.uid == request.auth.uid;
       allow list: if admin();
       // Uma entrada por placa de teste durante todo o piloto; sem renovação ou retrodatação.
       allow create: if za10Ativo() && za10Motorista() && za10PlacaTeste(placa)
@@ -114,9 +115,10 @@ service cloud.firestore {
         && request.resource.data.quando == request.time;
     }
     function za10AuditoriaLigada(uid, id, placa) {
-      let a = getAfter(/databases/$(database)/documents/za10_auditoria/$(id)).data;
-      return !exists(/databases/$(database)/documents/za10_auditoria/$(id))
-        && a.uid == uid && a.placa == placa && a.quando == request.time;
+      let auditoria = getAfter(/databases/$(database)/documents/za10_auditoria/$(id));
+      return auditoria != null && !exists(/databases/$(database)/documents/za10_auditoria/$(id))
+        && auditoria.data.uid == uid && auditoria.data.placa == placa
+        && auditoria.data.quando == request.time;
     }
     match /za10_consultas/{uid} {
       allow get: if za10Ativo() && za10Fiscal() && uid == request.auth.uid;
@@ -131,8 +133,9 @@ service cloud.firestore {
         && za10AuditoriaLigada(uid,request.resource.data.auditoriaId,request.resource.data.placa);
     }
     function za10ConsultaLigada(id, placa) {
-      let c = getAfter(/databases/$(database)/documents/za10_consultas/$(request.auth.uid)).data;
-      return c.auditoriaId == id && c.placa == placa && c.quando == request.time;
+      let consulta = getAfter(/databases/$(database)/documents/za10_consultas/$(request.auth.uid));
+      return consulta != null && consulta.data.auditoriaId == id
+        && consulta.data.placa == placa && consulta.data.quando == request.time;
     }
     match /za10_auditoria/{id} {
       allow get, list: if admin();
