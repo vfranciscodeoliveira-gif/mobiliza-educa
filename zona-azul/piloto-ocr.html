@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net blob:; worker-src blob:; connect-src https://cdn.jsdelivr.net; img-src blob: data:; style-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Leitura local de cartão de treinamento</title></head><body>
+<script>
+'use strict';
+// Executado exclusivamente em iframe sandbox sem allow-same-origin. Nunca acessa Firebase.
+let used=false;
+function reply(kind,plate=''){parent.postMessage({type:'za12-ocr',kind,plate},'*')}
+function onlyTestPlate(text){
+ const found=new Set();
+ for(const m of String(text??'').toUpperCase().matchAll(/(?:^|[^A-Z0-9])(TST[ \t-]*[0-9][ \t-]*[A-Z0-9][ \t-]*[0-9][ \t-]*[0-9])(?=$|[^A-Z0-9])/g))found.add(m[1].replace(/[-\s]/g,''));
+ return found.size===1?[...found][0]:'';
+}
+function loadEngine(){return new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@6.0.0/dist/tesseract.min.js';s.crossOrigin='anonymous';s.onload=resolve;s.onerror=reject;document.head.append(s)})}
+window.addEventListener('message',async e=>{
+ if(e.source!==parent||e.data?.type!=='za12-ocr-file'||used)return;
+ used=true;const file=e.data.file;
+ if(!(file instanceof Blob)||!file.type.startsWith('image/')||file.size>12*1024*1024){reply('error');return}
+ let worker;
+ try{
+  // Se disponível, use OCR nativo; caso contrário, motor WebAssembly em worker.
+  let plate='';
+  if(typeof TextDetector==='function'&&typeof createImageBitmap==='function'){
+   try{const bitmap=await createImageBitmap(file);try{const results=await new TextDetector().detect(bitmap);plate=onlyTestPlate(results.map(x=>x.rawValue).join('\n'))}finally{bitmap.close()}}catch{}
+  }
+  if(!plate){
+   reply('loading');await loadEngine();
+   worker=await Tesseract.createWorker('eng',1,{
+    workerPath:'https://cdn.jsdelivr.net/npm/tesseract.js@6.0.0/dist/worker.min.js',
+    corePath:'https://cdn.jsdelivr.net/npm/tesseract.js-core@6.0.0',
+    langPath:'https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng@1.0.0/4.0.0_best_int',
+    cacheMethod:'none',workerBlobURL:true,logger:m=>{if(m.status==='recognizing text')reply('reading')}
+   });
+   await worker.setParameters({tessedit_char_whitelist:'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789- ',tessedit_pageseg_mode:'7'});
+   const result=await worker.recognize(file);plate=onlyTestPlate(result.data.text);
+  }
+  reply(plate?'done':'empty',plate);
+ }catch{reply('error')}finally{if(worker)try{await worker.terminate()}catch{}}
+});
+</script></body></html>

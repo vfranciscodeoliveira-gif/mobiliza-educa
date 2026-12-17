@@ -1,7 +1,7 @@
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut,setPersistence,browserSessionPersistence} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
 import {getFirestore,doc,collection,getDocFromServer,getDocsFromServer,setDoc,updateDoc,serverTimestamp,writeBatch,query,orderBy,limit,runTransaction} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
-import {ADMIN,LIMIT_MS,normalizePlate,testPlate,permission,timeState,mmss,dateTime,zoneStats,localDay,filterRecords,hourCounts,qrBlocks,makeWorkbook} from './piloto10-core.mjs?v=11';
+import {ADMIN,LIMIT_MS,normalizePlate,testPlate,permission,timeState,mmss,dateTime,zoneStats,localDay,filterRecords,hourCounts,qrBlocks,makeWorkbook,ocrTestPlate,brDate,displayDay,nearestSign,filterAccounts} from './piloto10-core.mjs?v=12';
 
 const config={apiKey:"AIzaSyDVvDxwl_JepiMgm_AqdC0ZQuO5a_uwMHg",authDomain:"zona-azul-digital.firebaseapp.com",projectId:"zona-azul-digital",storageBucket:"zona-azul-digital.firebasestorage.app",messagingSenderId:"393499153",appId:"1:393499153:web:3211efaa822f5a138d17b0"};
 const app=initializeApp(config),auth=getAuth(app),db=getFirestore(app);
@@ -9,7 +9,7 @@ const $=id=>document.getElementById(id),mode=document.body.dataset.mode;
 const ref=(name,id)=>doc(db,'za10_'+name,id),col=name=>collection(db,'za10_'+name);
 const configRef=ref('config','piloto');
 let role=null, enabled=false, busy=false, epoch=0, record=null, anchor=null, fiscalChecked=null, lastStatus=null, currentUser=null;
-let audio=null,adminRows=[],adminAudits=[],adminNames=new Map(),reportRows=[],reportAt=0,adminRefreshAt=0;
+let audio=null,adminAccounts=[],adminRows=[],adminAudits=[],adminNames=new Map(),reportRows=[],reportAt=0,adminRefreshAt=0;
 const TIMER_KEY='za11-pilot-local-timer';
 function clearGuideTimer(){try{sessionStorage.removeItem(TIMER_KEY)}catch{}}
 function shareGuideTimer(){try{const remaining=timeState(record.start,now()).remaining,stamp=performance.timeOrigin+performance.now();if(Number.isFinite(stamp))sessionStorage.setItem(TIMER_KEY,JSON.stringify({end:stamp+remaining,created:stamp}));else clearGuideTimer()}catch{}}
@@ -17,9 +17,9 @@ function notice(msg,type=''){ $('notice').textContent=msg;$('notice').className=
 function message(e){const code=e?.code||'';if(code==='permission-denied')return 'Permissão negada: confirme se o piloto está ativo, sua conta autorizada e as regras v10 publicadas. Uma placa já registrada não pode ser renovada.';if(code==='auth/invalid-credential'||code==='auth/wrong-password'||code==='auth/user-not-found'||code==='auth/invalid-login-credentials')return 'E-mail ou senha inválidos.';if(code==='auth/network-request-failed'||code==='unavailable')return 'Sem conexão com o servidor. Nenhum novo registro ou consulta foi confirmado.';if(code==='auth/unauthorized-domain')return 'Este domínio ainda não foi autorizado no Firebase Authentication.';return e?.message||'Operação não concluída. Tente novamente.'}
 function online(){if(!navigator.onLine)throw Error('Conecte-se à internet. Registro e fiscalização exigem servidor.')}
 function requireSession(){online();if(!currentUser||auth.currentUser?.uid!==currentUser.uid||!permission(role,mode))throw Error('Sessão não autorizada. Entre novamente.');return currentUser.uid}
-function clearResult(){record=null;anchor=null;fiscalChecked=null;lastStatus=null;if($('receipt'))$('receipt').hidden=true;if($('lookupResult'))$('lookupResult').hidden=true;if($('arrivalPanel'))$('arrivalPanel').hidden=false;if($('lookupPanel'))$('lookupPanel').hidden=false;if(mode==='driver')clearGuideTimer()}
-function reset(){role=null;enabled=false;clearResult();$('app').hidden=true;if($('roleForm'))$('roleForm').reset();if($('roles'))$('roles').replaceChildren();if($('audit'))$('audit').replaceChildren();if($('plate'))$('plate').value='';adminRows=[];adminAudits=[];adminNames=new Map();reportRows=[];reportAt=0;if($('recordsBody'))$('recordsBody').replaceChildren();if($('agentStats'))$('agentStats').replaceChildren();if($('autoRefresh'))$('autoRefresh').checked=false}
-function controls(disabled){for(const el of document.querySelectorAll('#app button, #app input, #app select, #enter'))el.disabled=disabled;if(!disabled&&$('declare'))$('declare').disabled=!record||record.declared!==null||!navigator.onLine;if(!disabled&&$('togglePilot'))$('togglePilot').disabled=role!=='admin'}
+function clearResult(){cancelOcr();record=null;anchor=null;fiscalChecked=null;lastStatus=null;if($('receipt'))$('receipt').hidden=true;if($('lookupResult'))$('lookupResult').hidden=true;if($('arrivalPanel'))$('arrivalPanel').hidden=false;if($('lookupPanel'))$('lookupPanel').hidden=false;if(mode==='driver')clearGuideTimer()}
+function reset(){role=null;enabled=false;clearResult();$('app').hidden=true;if($('roleForm'))$('roleForm').reset();if($('roles'))$('roles').replaceChildren();if($('audit'))$('audit').replaceChildren();if($('plate'))$('plate').value='';adminAccounts=[];adminRows=[];adminAudits=[];adminNames=new Map();reportRows=[];reportAt=0;if($('recordsBody'))$('recordsBody').replaceChildren();if($('agentStats'))$('agentStats').replaceChildren();if($('autoRefresh'))$('autoRefresh').checked=false}
+function controls(disabled){for(const el of document.querySelectorAll('#app button, #app input, #app select, #enter'))el.disabled=disabled;if(!disabled&&$('declare'))$('declare').disabled=!record||record.declared!==null||!navigator.onLine;if(!disabled&&$('togglePilot'))$('togglePilot').disabled=role!=='admin';if(!disabled&&mode==='admin'&&$('filterError')&&!$('filterError').hidden){$('exportExcel').disabled=$('exportPdf').disabled=true}}
 async function action(fn){if(busy)return;busy=true;controls(true);const generation=epoch;try{await fn(generation)}catch(e){if(generation===epoch)notice(message(e),'error');console.warn('Zona Azul piloto:',e?.code||e?.message)}finally{busy=false;controls(false)}}
 function guard(g){if(g!==epoch||auth.currentUser?.uid!==currentUser?.uid)throw Error('Sessão alterada.')}
 function inputPlate(){const p=normalizePlate($('plate').value);$('plate').value=p;if(!testPlate(p))throw Error('Use somente placa de teste: TST0001 ou TST0A01. Não utilize placas reais.');return p}
@@ -34,7 +34,8 @@ async function syncClock(uid,g){
 function storageKey(uid){return 'za10-teste-ultima-'+uid}
 function remember(uid,plate){try{localStorage.setItem(storageKey(uid),plate)}catch{}}
 function remembered(uid){try{const p=localStorage.getItem(storageKey(uid));return testPlate(p)?p:''}catch{return ''}}
-function audioEnable(){try{const AC=window.AudioContext||window.webkitAudioContext;if(AC&&!audio)audio=new AC();if(audio?.state==='suspended')audio.resume().catch(()=>{})}catch{}}
+function updateSound(){if(!$('sound'))return;const on=audio?.state==='running';$('sound').textContent=on?'Desativar avisos sonoros':'Ativar avisos sonoros';$('sound').setAttribute?.('aria-pressed',String(on))}
+async function toggleSound(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw Error('Som não disponível');if(!audio){audio=new AC();audio.onstatechange=updateSound}if(audio.state==='running'){await audio.suspend();notice('Avisos sonoros desativados.')}else{await audio.resume();if(audio.state!=='running')throw Error('Som não disponível');beep();notice('Avisos ativos enquanto esta página estiver aberta.','ok')}}catch{notice('Som indisponível neste navegador. A contagem visual continua.','error')}finally{updateSound()}}
 function beep(){try{if(audio?.state==='running'){const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=720;g.gain.setValueAtTime(.08,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.28);o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+.3)}}catch{}}
 function styleStatus(el,label,type){el.textContent=label;el.className='badge '+type}
 function fillDetails(r){
@@ -56,7 +57,7 @@ function tick(){
  if(!fiscal&&lastStatus!==null&&lastStatus!==t.status)beep();
  lastStatus=t.status;
 }
-function showDriver(r,uid){record=r;lastStatus=null;remember(uid,r.plate);$('arrivalPanel').hidden=true;$('plate').value=r.plate;$('block').value=r.block;$('receiptPlate').textContent=r.plate;fillDetails(r);$('receipt').hidden=false;$('declare').disabled=busy||r.declared!==null||!navigator.onLine;tick();shareGuideTimer();const params=new URLSearchParams(location.search);$('nearbyLink').href='./?piloto=1'+(params.get('placa')&&/^ZA-[0-9]{3,6}$/.test(params.get('placa'))?'&placa='+encodeURIComponent(params.get('placa')):'&quadra='+encodeURIComponent(r.block));$('receipt').scrollIntoView({block:'start',behavior:'auto'})}
+function showDriver(r,uid){const first=$('receipt').hidden;record=r;lastStatus=null;remember(uid,r.plate);$('arrivalPanel').hidden=true;$('plate').value=r.plate;$('block').value=r.block;$('receiptPlate').textContent=r.plate;fillDetails(r);$('receipt').hidden=false;$('declare').disabled=busy||r.declared!==null||!navigator.onLine;tick();shareGuideTimer();const params=new URLSearchParams(location.search);$('nearbyLink').href='./?piloto=1'+(params.get('placa')&&/^ZA-[0-9]{3,6}$/.test(params.get('placa'))?'&placa='+encodeURIComponent(params.get('placa')):'&quadra='+encodeURIComponent(r.block));if(first)$('receipt').scrollIntoView({block:'start',behavior:'auto'})}
 async function recover(uid,p,g,quiet=false){
  const snap=await getDocFromServer(ref('registros',p));guard(g);const r=asRecord(snap);
  if(snap.data().uid!==uid)throw Error('Este registro não pertence à sua conta.');
@@ -81,13 +82,52 @@ async function authorize(user,g){
 $('loginForm').onsubmit=e=>{e.preventDefault();action(async()=>{online();await signInWithEmailAndPassword(auth,$('email').value.trim(),$('password').value);$('password').value=''})};
 $('logout').onclick=async()=>{try{await signOut(auth)}catch(e){notice(message(e),'error')}};
 async function suggestBlock(g){const id=new URLSearchParams(location.search).get('placa');if(!/^ZA-[0-9]{3,6}$/.test(id||''))return;try{const snap=await getDocFromServer(doc(db,'za360_placas','catalogo'));guard(g);const blocks=qrBlocks(JSON.parse(snap.data()?.payload||'null'),id);if(!blocks.length)return;$('quadraHint').hidden=false;$('quadraHint').textContent='Placa '+id+' • '+(blocks.length===1?'sugestão: Quadra '+blocks[0]:'quadras de referência: '+blocks.join(', '))+'. Confirme a quadra em que estacionou.';if(blocks.length===1&&!$('block').value)$('block').value=blocks[0]}catch{}}
+// OCR opcional: a foto permanece em uma janela isolada; apenas um TST válido retorna.
+let ocrJob=null;
+function cancelOcr(msg=''){if(ocrJob){const job=ocrJob;ocrJob=null;clearTimeout(job.timer);window.removeEventListener?.('message',job.handler);job.frame.remove?.();if($('ocrCancel'))$('ocrCancel').hidden=true;if($('ocrOpen'))$('ocrOpen').disabled=false}if(msg&&$('ocrStatus'))$('ocrStatus').textContent=msg}
+function startOcr(file){
+ if(!file||!file.type?.startsWith('image/')||file.size>12*1024*1024){$('ocrStatus').textContent='Escolha uma imagem de até 12 MB.';return}
+ if(!$('app')||$('app').hidden||busy||!currentUser||!permission(role,mode))return;
+ cancelOcr();const initial=$('plate').value,g=epoch,frame=document.createElement('iframe');frame.hidden=true;frame.referrerPolicy='no-referrer';frame.setAttribute('sandbox','allow-scripts');frame.setAttribute('title','Motor OCR isolado');frame.src='./piloto-ocr.html?v=12';
+ $('ocrStatus').textContent='Preparando leitura local…';$('ocrCancel').hidden=false;$('ocrOpen').disabled=true;
+ const handler=e=>{
+  if(!ocrJob||e.source!==frame.contentWindow||e.origin!=='null'||e.data?.type!=='za12-ocr'||g!==epoch)return;
+  const {kind,plate}=e.data;
+  if(kind==='loading'){$('ocrStatus').textContent='Carregando motor OCR pela internet…';return}
+  if(kind==='reading'){$('ocrStatus').textContent='Lendo cartão fictício no aparelho…';return}
+  if(kind==='done'&&typeof plate==='string'&&ocrTestPlate(plate)===plate&&$('plate').value===initial){$('plate').value=plate;cancelOcr('Leitura sugerida. Confira os caracteres e confirme manualmente.');$('plate').focus?.()}
+  else cancelOcr(kind==='done'?'O campo foi alterado. Confira ou digite manualmente.':kind==='empty'?'Nenhum cartão TST único identificado. Digite manualmente.':'Leitura indisponível. Digite a placa de teste manualmente.');
+ };
+ const timer=setTimeout(()=>cancelOcr('Tempo de leitura excedido. Digite manualmente ou tente novamente.'),60000);
+ ocrJob={frame,handler,timer};window.addEventListener('message',handler);
+ frame.onload=()=>{frame.onload=null;if(ocrJob?.frame===frame&&g===epoch)frame.contentWindow?.postMessage({type:'za12-ocr-file',file},'*')};
+ document.body.append(frame);
+}
+if(mode==='driver'||mode==='fiscal'){
+ $('ocrOpen').onclick=()=>{if(!busy)$('ocrFile').click()};
+ $('ocrFile').onchange=()=>{const file=$('ocrFile').files?.[0];$('ocrFile').value='';if(file)startOcr(file)};
+ $('ocrCancel').onclick=()=>cancelOcr('Leitura cancelada. Digite a placa de teste manualmente.');
+}
+async function gpsSuggestion(g){
+ requireSession();const out=$('quadraHint');out.hidden=false;
+ if(!navigator.geolocation){out.textContent='Localização indisponível. Selecione a quadra manualmente.';return}
+ out.textContent='Buscando localização e placas instaladas…';
+ try{
+  const position=await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:true,timeout:10000,maximumAge:0}));
+  guard(g);const snap=await getDocFromServer(doc(db,'za360_placas','catalogo'));guard(g);
+  const s=nearestSign(JSON.parse(snap.data()?.payload||'null'),position.coords);
+  out.textContent=s?'Referência '+s.id+' a cerca de '+s.distance+' m (precisão ±'+s.accuracy+' m). '+(s.ambiguous?'Há referências próximas. ':'')+'Quadra(s): '+s.blocks.join(', ')+'. Confirme e selecione manualmente.':'Sem referência instalada suficientemente próxima ou GPS impreciso. Selecione a quadra manualmente.';
+ }catch(e){if(g===epoch)out.textContent='Localização ou catálogo indisponível. Selecione a quadra manualmente.'}
+}
 if(mode==='driver'){
+ $('gpsSuggest').onclick=()=>action(gpsSuggestion);
  for(const x of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'){const op=document.createElement('option');op.value=x;op.textContent='Quadra '+x;$('block').append(op)}
+ const prefill=new URLSearchParams(location.search);const q=prefill.get('quadra');if(!prefill.has('placa')&&q&&/^[A-Z]$/.test(q)){$('block').value=q;$('quadraHint').hidden=false;$('quadraHint').textContent='Quadra indicada no guia: '+q+'. Confirme antes de registrar.'}
  const refPlate=new URLSearchParams(location.search).get('placa');if(refPlate&&/^ZA-[0-9]{3,6}$/.test(refPlate))$('nearbyLink').href='./?piloto=1&placa='+encodeURIComponent(refPlate);
  $('nearbyLink').onclick=()=>{if(record&&anchor)shareGuideTimer();};
  $('otherRecord').onclick=()=>{if(busy)return;clearResult();notice('Informe outra placa fictícia ou recupere o registro anterior.');$('arrivalPanel').scrollIntoView({block:'start'});$('plate').focus?.()};
- $('sound').onclick=()=>{audioEnable();beep();notice('Avisos sonoros solicitados. Dependem do navegador e da página aberta.','ok')};
- $('arrivalForm').onsubmit=e=>{e.preventDefault();audioEnable();action(async g=>{
+ $('sound').onclick=toggleSound;
+ $('arrivalForm').onsubmit=e=>{e.preventDefault();action(async g=>{
   const uid=requireSession(),p=inputPlate(),quadra=$('block').value;if(!/^[A-Z]$/.test(quadra))throw Error('Selecione a quadra declarada.');
   clearResult();notice('Registrando no servidor…');
   // O set sem merge só pode criar. As regras negam qualquer reinício ou alteração do horário.
@@ -96,7 +136,7 @@ if(mode==='driver'){
   try{await recover(uid,p,g,true);notice('Chegada de teste confirmada pelo servidor.','ok')}
   catch(e){if(g===epoch)notice('Registro enviado; não foi possível confirmar a leitura. Use Recuperar meu registro. Não crie outra chegada.','error')}
  })};
- $('recover').onclick=()=>{audioEnable();action(async g=>{const uid=requireSession(),p=inputPlate();clearResult();await recover(uid,p,g)})};
+ $('recover').onclick=()=>{action(async g=>{const uid=requireSession(),p=inputPlate();clearResult();await recover(uid,p,g)})};
  $('declare').onclick=()=>action(async g=>{const uid=requireSession();if(!record||record.declared!==null)throw Error('Não há registro disponível para declarar.');const p=record.plate;
   await updateDoc(ref('registros',p),{declaradoEm:serverTimestamp()});guard(g);
   await recover(uid,p,g,true);notice('Declaração de teste registrada. Não constitui comprovante de compra.','ok')
@@ -136,27 +176,46 @@ async function loadAdmin(g){
  await syncClock(uid,g);showConfig(on);
  adminRows=records.docs.map(asRecord);adminNames=new Map([[ADMIN,'Gestor SEMOB']]);for(const item of users.docs){const u=item.data();adminNames.set(item.id,u.nome||item.id)}
  adminAudits=audits.docs.map(item=>item.data());adminRefreshAt=now();renderDashboard();renderAudit();
- $('roles').replaceChildren();
- for(const s of users.docs){const u=s.data(),r=node('article'),head=node('div',undefined,'row between'),info=node('div'),btn=node('button','Editar','secondary'),active=node('button',u.ativo?'Revogar acesso':'Reativar','secondary');btn.type=active.type='button';info.append(node('strong',u.nome),node('p',profileName(u.perfil)+' • '+(u.ativo?'Ativo':'Inativo'),'muted tiny'),node('small','UID: '+s.id));btn.onclick=()=>{$('roleUid').value=s.id;$('roleName').value=u.nome;$('roleType').value=u.perfil;$('roleForm').scrollIntoView({block:'start'})};
- active.onclick=()=>action(async g=>{requireSession();await setDoc(ref('usuarios',s.id),{nome:u.nome,perfil:u.perfil,ativo:!u.ativo,atualizadoEm:serverTimestamp(),atualizadoPor:uid});guard(g);await loadAdmin(g);notice(u.ativo?'Acesso revogado.':'Acesso reativado.','ok')});head.append(info,btn,active);r.append(head);$('roles').append(r)}
- if(!users.size)$('roles').append(node('p','Nenhuma conta adicional cadastrada. A conta gestora pode testar as duas áreas.','muted'));
-
+ adminAccounts=users.docs.map(s=>({id:s.id,...s.data()}));renderAccounts();
 }
+function renderAccounts(){
+ const rows=filterAccounts(adminAccounts,$('roleSearch').value,$('roleFilter').value,$('roleState').value);
+ $('roleCount').textContent=rows.length+' de '+adminAccounts.length+' contas adicionais • '+adminAccounts.filter(u=>u.ativo===true).length+' ativas';
+ $('roles').replaceChildren();
+ for(const u of rows){const r=node('article'),head=node('div',undefined,'row between'),info=node('div'),btn=node('button','Editar','secondary'),active=node('button',u.ativo?'Revogar acesso':'Reativar','secondary'),status=node('span',u.ativo?'Ativo':'Revogado','badge '+(u.ativo?'good':'expired'));btn.type=active.type='button';info.append(node('strong',u.nome),node('p',profileName(u.perfil),'muted tiny'),status,node('p','UID: '+u.id,'muted tiny'));btn.onclick=()=>{$('roleUid').value=u.id;$('roleName').value=u.nome;$('roleType').value=u.perfil;$('roleForm').scrollIntoView({block:'start'})};
+ active.onclick=()=>action(async g=>{const uid=requireSession();if(!window.confirm((u.ativo?'Revogar':'Reativar')+' o acesso de '+u.nome+'?'))return;await setDoc(ref('usuarios',u.id),{nome:u.nome,perfil:u.perfil,ativo:!u.ativo,atualizadoEm:serverTimestamp(),atualizadoPor:uid});guard(g);await loadAdmin(g);notice(u.ativo?'Acesso revogado.':'Acesso reativado.','ok')});head.append(info,btn,active);r.append(head);$('roles').append(r)}
+ if(!rows.length)$('roles').append(node('p',adminAccounts.length?'Nenhuma conta corresponde aos filtros.':'Nenhuma conta adicional cadastrada. A conta gestora pode testar as duas áreas.','muted'));
+}
+
 function bars(id,counts,label,empty){const el=$(id);el.replaceChildren();const max=Math.max(1,...Object.values(counts));for(const [key,n] of Object.entries(counts).sort(([a],[b])=>a.localeCompare(b))){const row=node('div',undefined,'bar-row'),bar=node('span');bar.style.width=Math.round(n/max*100)+'%';row.append(node('span',label(key)),bar,node('strong',String(n)));el.append(row)}if(!el.children.length)el.append(node('p',empty,'muted'))}
 function renderDashboard(){if(mode!=='admin'||role!=='admin'||!anchor||$('app').hidden)return;const time=now(),st=zoneStats(adminRows,time);for(const [id,n] of [['countAll',st.total],['countActive',st.active],['countExpired',st.expired],['countDeclared',st.declared]])$(id).textContent=String(n);$('statsAsOf').textContent='Dados consultados em '+dateTime(adminRefreshAt)+(st.total===2000?' • amostra limitada a 2.000 registros':' • treinamento')+(!navigator.onLine?' • offline: sem atualização':'');bars('blockStats',st.blocks,q=>'Quadra '+q,'Nenhum registro de treinamento ainda.');bars('hourStats',hourCounts(adminRows),h=>h+'h','Nenhuma chegada registrada.');renderReport()}
 function agentName(uid){return adminNames.get(uid)||'Conta '+uid}
-function renderAudit(){const counts=new Map();$('audit').replaceChildren();for(const r of adminAudits){counts.set(r.uid,(counts.get(r.uid)||0)+1);const el=node('article');el.append(node('strong',r.placa),node('p','Consulta em '+dateTime(r.quando.toMillis())+' • '+agentName(r.uid),'muted tiny'),node('small','UID: '+r.uid));$('audit').append(el)}if(!adminAudits.length)$('audit').append(node('p','Nenhuma consulta auditada.','muted'));$('agentStats').replaceChildren();for(const [uid,n] of [...counts].sort((a,b)=>b[1]-a[1]))$('agentStats').append(node('article',agentName(uid)+' • '+n+' consulta(s)'));if(!counts.size)$('agentStats').append(node('p','Nenhuma consulta no histórico recente.','muted'))}
+function renderAudit(){const counts=new Map();$('audit').replaceChildren();for(const r of adminAudits){counts.set(r.uid,(counts.get(r.uid)||0)+1);const el=node('article');el.append(node('strong',r.placa),node('p','Consulta em '+dateTime(r.quando.toMillis())+' • '+agentName(r.uid),'muted tiny'),node('small','UID: '+r.uid));$('audit').append(el)}if(!adminAudits.length)$('audit').append(node('p','Nenhuma consulta auditada.','muted'));$('agentStats').replaceChildren();for(const [uid,n] of [...counts].sort((a,b)=>b[1]-a[1]))$('agentStats').append(node('article',agentName(uid)+' • '+n+' consulta(s)'));if(!counts.size)$('agentStats').append(node('p','Nenhuma consulta no histórico recente.','muted'));$('auditCount').textContent=String(adminAudits.length);$('auditAgents').textContent=String(counts.size)}
 const filterIds=['filterFrom','filterTo','filterPlate','filterBlock','filterStatus'];
-function filterValues(){return Object.fromEntries(['from','to','plate','block','status'].map((k,i)=>[k,$(filterIds[i]).value]))}
+function filterValues(){const f=Object.fromEntries(['from','to','plate','block','status'].map((k,i)=>[k,$(filterIds[i]).value]));f.from=brDate(f.from);f.to=brDate(f.to);return f}
+function dateMask(el){const digits=el.value.replace(/\D/g,'').slice(0,8);el.value=digits.slice(0,2)+(digits.length>2?'/'+digits.slice(2,4):'')+(digits.length>4?'/'+digits.slice(4):'')}
+const statusLabels={active:'No prazo',expired:'Prazo encerrado',declared:'Cartão declarado',undeclared:'Cartão não declarado'};
 function reportCells(r,at){return [r.plate,r.block,dateTime(r.start),dateTime(r.start+LIMIT_MS),timeState(r.start,at).remaining>0?'No prazo':'Prazo encerrado',r.declared===null?'Não informada':dateTime(r.declared)+' (não verificada)']}
-function renderReport(){if(role!=='admin'||!anchor)return;reportAt=now();const f=filterValues();reportRows=filterRecords(adminRows,f,reportAt);$('reportMeta').textContent='SEMOB • Zona Azul 360 • TREINAMENTO — '+dateTime(reportAt)+' | Base consultada em '+dateTime(adminRefreshAt)+' | Até 2.000 registros carregados; relatório limitado à seleção atual.';$('recordCount').textContent=reportRows.length+' de '+adminRows.length+' registros • '+(f.from||'Início')+' a '+(f.to||'fim')+' • '+(f.block?'Quadra '+f.block:'Todas as quadras')+(f.plate?' • placa: '+f.plate:'')+(f.status?' • situação: '+f.status:'');$('recordsBody').replaceChildren();for(const r of reportRows){const tr=node('tr');for(const v of reportCells(r,reportAt))tr.append(node('td',v));$('recordsBody').append(tr)}$('noRecords').hidden=reportRows.length!==0}
-function exportBook(){if(role!=='admin'||!anchor)return;renderReport();const headers=['Placa de teste','Quadra','Chegada','Prazo de referência','Situação','Cartão declarado'];const bytes=makeWorkbook([{name:'Registros',rows:[['SEMOB - Zona Azul 360 - TREINAMENTO'],[$('reportMeta').textContent],[$('recordCount').textContent],headers,...reportRows.map(r=>reportCells(r,reportAt))]},{name:'Auditoria recente',rows:[['Últimas 50 consultas, independente dos filtros de registros'],['Placa de teste','Horário','Agente','UID'],...adminAudits.map(r=>[r.placa,dateTime(r.quando.toMillis()),agentName(r.uid),r.uid])]}]);const url=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})),a=node('a');a.href=url;a.download='ZonaAzul360-treinamento-'+localDay(reportAt)+'.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function renderReport(){
+ if(role!=='admin'||!anchor)return false;
+ reportAt=now();const f=filterValues(),invalid=f.from===null||f.to===null||!!(f.from&&f.to&&f.from>f.to);
+ $('filterError').hidden=!invalid;$('filterError').textContent=invalid?'Informe datas válidas (DD/MM/AAAA), com início igual ou anterior ao fim.':'';
+ $('exportExcel').disabled=$('exportPdf').disabled=invalid||busy;
+ reportRows=invalid?[]:filterRecords(adminRows,f,reportAt);
+ $('reportMeta').textContent='SEMOB • Zona Azul 360 • TREINAMENTO — '+dateTime(reportAt)+' | Base consultada em '+dateTime(adminRefreshAt)+' | Até 2.000 registros carregados; relatório limitado à seleção atual.';
+ $('recordCount').textContent=invalid?'Corrija o período para consultar.':reportRows.length+' de '+adminRows.length+' registros • '+(displayDay(f.from)||'Início')+' a '+(displayDay(f.to)||'fim')+' • '+(f.block?'Quadra '+f.block:'Todas as quadras')+(f.plate?' • placa: '+f.plate:'')+(f.status?' • situação: '+statusLabels[f.status]:'');
+ const st=zoneStats(reportRows,reportAt);$('filteredActive').textContent=String(st.active);$('filteredExpired').textContent=String(st.expired);$('filteredDeclared').textContent=String(st.declared);
+ $('recordsBody').replaceChildren();for(const r of reportRows){const tr=node('tr');for(const [i,v] of reportCells(r,reportAt).entries()){const td=node('td');if(i===4){td.className='status-cell';td.append(node('span',v,'badge '+(v==='No prazo'?'good':'expired')))}else td.textContent=v;tr.append(td)}$('recordsBody').append(tr)}$('noRecords').hidden=invalid||reportRows.length!==0;
+ return !invalid;
+}
+function exportBook(){if(role!=='admin'||!anchor||!renderReport())return;const headers=['Placa de teste','Quadra','Chegada','Prazo de referência','Situação','Cartão declarado'];const bytes=makeWorkbook([{name:'Registros',rows:[['SEMOB - Zona Azul 360 - TREINAMENTO'],[$('reportMeta').textContent],[$('recordCount').textContent],headers,...reportRows.map(r=>reportCells(r,reportAt))]},{name:'Auditoria recente',rows:[['Últimas 50 consultas, independente dos filtros de registros'],['Placa de teste','Horário','Agente','UID'],...adminAudits.map(r=>[r.placa,dateTime(r.quando.toMillis()),agentName(r.uid),r.uid])]}]);const url=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})),a=node('a');a.href=url;a.download='ZonaAzul360-treinamento-'+localDay(reportAt)+'.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 if(mode==='admin'){
  for(const q of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'){const op=node('option','Quadra '+q);op.value=q;$('filterBlock').append(op)}
- for(const id of filterIds)$(id).oninput=renderReport;
+ for(const id of filterIds)$(id).oninput=()=>{if(id==='filterFrom'||id==='filterTo')dateMask($(id));renderReport()};
+ for(const id of ['roleSearch','roleFilter','roleState'])$(id).oninput=renderAccounts;
  $('clearFilters').onclick=()=>{for(const id of filterIds)$(id).value='';renderReport()};
  $('exportExcel').onclick=()=>{if(!busy&&role==='admin')exportBook()};
- $('exportPdf').onclick=()=>{if(!busy&&role==='admin'){renderReport();window.print()}};
+ $('exportPdf').onclick=()=>{if(!busy&&role==='admin'&&renderReport())window.print()};
  setInterval(()=>{if(role==='admin'&&anchor&&document.visibilityState==='visible'&&!busy&&!$('app').hidden){renderDashboard();if($('autoRefresh').checked&&navigator.onLine&&now()-adminRefreshAt>=60000)action(async g=>{await loadAdmin(g);notice('Painel atualizado automaticamente.','ok')})}},10000);
  $('refresh').onclick=()=>action(async g=>{await loadAdmin(g);notice('Painel atualizado.','ok')});
  $('togglePilot').onclick=()=>action(async g=>{const uid=requireSession();if(role!=='admin')throw Error('Acesso administrativo necessário.');const next=!(await activeConfig());if(next&&!window.confirm('Ativar somente o treinamento restrito às contas autorizadas e placas fictícias TST?'))return;
@@ -173,4 +232,5 @@ window.addEventListener('online',()=>{if(mode==='driver'&&record&&!busy&&current
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;tick();if(mode==='driver'&&record&&!busy&&navigator.onLine)action(async g=>{await recover(requireSession(),record.plate,g,true)})});
 setInterval(tick,500);
 try{await setPersistence(auth,browserSessionPersistence);onAuthStateChanged(auth,u=>{const g=++epoch;authorize(u,g)})}catch(e){notice(message(e),'error');$('login').hidden=true}
+
 

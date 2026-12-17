@@ -39,3 +39,38 @@ export function makeWorkbook(sheets){
  sheets.forEach((s,i)=>{const col=j=>{let k=j+1,a='';while(k){k--;a=String.fromCharCode(65+k%26)+a;k=Math.floor(k/26)}return a};files['xl/worksheets/sheet'+(i+1)+'.xml']='<worksheet xmlns="'+ns+'"><sheetData>'+s.rows.map((r,n)=>'<row r="'+(n+1)+'">'+r.map((v,j)=>'<c r="'+col(j)+(n+1)+'" t="inlineStr"><is><t xml:space="preserve">'+escXml(v)+'</t></is></c>').join('')+'</row>').join('')+'</sheetData></worksheet>'});
  return zipStore(files);
 }
+
+
+// V12: leitura conservadora de cartões fictícios, sem corrigir letras ou dígitos.
+export function ocrTestPlate(text){
+ const matches=new Set();
+ for(const m of String(text??'').toUpperCase().matchAll(/(?:^|[^A-Z0-9])(TST[ \t-]*[0-9][ \t-]*[A-Z0-9][ \t-]*[0-9][ \t-]*[0-9])(?=$|[^A-Z0-9])/g)){
+  const p=normalizePlate(m[1]);if(testPlate(p))matches.add(p);
+ }
+ return matches.size===1?[...matches][0]:'';
+}
+export function brDate(value){
+ const s=String(value??'').trim();if(!s)return '';
+ const m=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec(s);if(!m)return null;
+ const [,d,mon,y]=m,iso=y+'-'+mon+'-'+d,dt=new Date(iso+'T00:00:00Z');
+ return y>='1900'&&Number.isFinite(dt.getTime())&&dt.toISOString().slice(0,10)===iso?iso:null;
+}
+export function displayDay(iso){return iso?iso.split('-').reverse().join('/'):''}
+export function nearestSign(catalog,coords){
+ const {latitude:lat,longitude:lng,accuracy}=coords||{};
+ if(!Number.isFinite(lat)||Math.abs(lat)>90||!Number.isFinite(lng)||Math.abs(lng)>180||!Number.isFinite(accuracy)||accuracy<0||accuracy>50)return null;
+ const rad=Math.PI/180;
+ const candidates=(Array.isArray(catalog?.placas)?catalog.placas:[]).filter(p=>p&&/^ZA-[0-9]{3,6}$/.test(p.id)&&Number.isFinite(p.lat)&&Math.abs(p.lat)<=90&&Number.isFinite(p.lng)&&Math.abs(p.lng)<=180&&qrBlocks(catalog,p.id).length).map(p=>{
+  const a=Math.sin((p.lat-lat)*rad/2)**2+Math.cos(lat*rad)*Math.cos(p.lat*rad)*Math.sin((p.lng-lng)*rad/2)**2;
+  return {id:p.id,distance:6371000*2*Math.asin(Math.sqrt(Math.min(1,Math.max(0,a)))),blocks:qrBlocks(catalog,p.id)};
+ }).sort((a,b)=>a.distance-b.distance);
+ const first=candidates[0];if(!first||first.distance+accuracy>100)return null;
+ // Não escolha automaticamente entre referências indistinguíveis pela precisão do GPS.
+ const ambiguous=candidates.filter(p=>p.distance<=first.distance+2*accuracy);
+ const blocks=[...new Set(ambiguous.flatMap(p=>p.blocks))].sort();
+ return {id:first.id,distance:Math.round(first.distance),accuracy:Math.round(accuracy),blocks,ambiguous:ambiguous.length>1};
+}
+export function filterAccounts(rows,search,profile,state){
+ const q=String(search??'').trim().toLocaleLowerCase('pt-BR');
+ return rows.filter(r=>(!q||[r.nome,r.id].some(v=>String(v??'').toLocaleLowerCase('pt-BR').includes(q)))&&(!profile||r.perfil===profile)&&(!state||(state==='active'?r.ativo===true:r.ativo!==true)));
+}

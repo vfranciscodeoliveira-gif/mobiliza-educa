@@ -1,5 +1,5 @@
-const CACHE='zona-azul-v11';
-const CORE=['./index.html','./app.js?v=11','./pontos.json?v=6','./qr.svg','./placas.json?v=6','./manifest.webmanifest'];
+const CACHE='zona-azul-v12';
+const CORE=['./index.html','./app.js?v=12','./pontos.json?v=6','./qr.svg','./placas.json?v=6','./manifest.webmanifest'];
 function boundedFetch(request,ms){const ctrl=new AbortController();let timer;return Promise.race([(async()=>{const r=await fetch(request,{cache:'no-store',signal:ctrl.signal});await r.clone().arrayBuffer();return r})(),new Promise((_,reject)=>{timer=setTimeout(()=>{ctrl.abort();reject(Error('rede lenta'))},ms)})]).finally(()=>clearTimeout(timer))}
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(CACHE);
@@ -23,4 +23,5 @@ self.addEventListener('fetch',e=>{
  e.respondWith(outcome.then(o=>o.response));
  e.waitUntil(outcome.then(o=>o.copy?o.cache.put(o.key,o.copy):undefined).catch(()=>{}))
 });
+
 

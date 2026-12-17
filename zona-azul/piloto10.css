@@ -7,3 +7,34 @@
 #receipt,#lookupResult{scroll-margin-top:12px}#receipt dl,#lookupResult dl{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)}.section-heading{margin-top:22px}.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}.filters .field{margin:0}.table-scroll{overflow:auto;border:1px solid var(--line);border-radius:10px;margin-top:12px}table{width:100%;border-collapse:collapse;text-align:left;font-size:14px}th,td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top;white-space:nowrap}th{background:#eaf1f7;color:var(--navy)}tbody tr:nth-child(even){background:#f8fafc}.auto-update{display:flex;align-items:flex-start;gap:8px;font-size:13px;margin-top:14px;color:var(--muted)}.auto-update input{margin-top:3px;flex:none}.report-actions{margin-top:12px}.report-actions button{font-size:14px}
 @media(max-width:600px){.timer{width:162px;height:162px}.timer small{font-size:10px;max-width:105px}.timer strong{font-size:40px}.session>.card{text-align:left}.session .plate-label,.session #receiptStatus{text-align:center}.session #receiptStatus{display:table;margin:auto}.session .timer{margin:14px auto}.session .plate-label{padding:8px}.session .muted{font-size:13px}.session dl{gap:10px}.filters{grid-template-columns:1fr 1fr}.filters .field:last-child{grid-column:1/-1}}
 @media print{body[data-mode="admin"]{background:#fff;color:#222;font-size:11px}body[data-mode="admin"] header,body[data-mode="admin"] main> :not(#app),body[data-mode="admin"] #app> :not(#recordsReport),body[data-mode="admin"] .filters,body[data-mode="admin"] .report-actions{display:none!important}body[data-mode="admin"] main{max-width:none;padding:0}body[data-mode="admin"] #recordsReport{box-shadow:none;border:0;padding:0;margin:0!important}body[data-mode="admin"] .table-scroll{overflow:visible;border:0}body[data-mode="admin"] table{font-size:10px}body[data-mode="admin"] th,body[data-mode="admin"] td{padding:5px;white-space:normal}body[data-mode="admin"] thead{display:table-header-group}body[data-mode="admin"] tr{break-inside:avoid}}
+
+
+/* V12: ação principal junto ao cronômetro e leitura confortável no celular. */
+.report-brand{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.report-brand img{object-fit:contain;flex:none}.report-brand h2{margin:2px 0}.report-brand p{margin:0;color:var(--navy);font-weight:650;font-size:13px}
+.report-summary{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.report-summary span{flex:1 1 150px;background:#eaf1f7;border-radius:9px;padding:10px;font-size:13px}
+.account-onboarding{background:#f3f7fa;border:1px solid var(--line);border-radius:10px;padding:13px;margin-bottom:16px}.account-onboarding ol{margin:8px 0 0;padding-left:22px;line-height:1.55;font-size:14px}
+.ocr-tools{margin:8px 0 12px}.ocr-tools p{margin:6px 0}.ocr-tools button{min-height:44px}.ocr-tools #ocrCancel{margin-top:6px}
+#nearbyLink{margin:2px 0 8px}.status-cell .badge{white-space:nowrap}.role-filters{margin:12px 0}
+#receipt dl{border-top:1px solid var(--line);padding-top:12px}
+@media(max-width:600px){
+ body[data-mode="driver"] header,body[data-mode="fiscal"] header{padding:9px 12px;gap:8px}
+ body[data-mode="driver"] header p,body[data-mode="fiscal"] header p{display:none}
+ body[data-mode="driver"] header h1,body[data-mode="fiscal"] header h1{margin:2px 0 0;font-size:19px;line-height:1.2}
+ header button.secondary{min-height:44px;padding:8px 12px}
+ body[data-mode="driver"] main,body[data-mode="fiscal"] main{padding:9px}
+ body[data-mode="driver"] .banner,body[data-mode="fiscal"] .banner{padding:8px 10px;font-size:12px;line-height:1.4;margin:0 0 8px}
+ body[data-mode="driver"] .notice,body[data-mode="fiscal"] .notice{padding:8px 10px;font-size:13px;margin:0 0 8px}
+ #receipt,#lookupResult{padding:12px;scroll-margin-top:6px}
+ #receipt .plate-label,#lookupResult .plate-label{font-size:24px;margin:8px 0;padding:6px}
+ #receipt .timer,#lookupResult .timer{width:140px;height:140px;margin:9px auto;padding:12px}
+ #receipt .timer strong,#lookupResult .timer strong{font-size:36px}
+ #receipt .timer small,#lookupResult .timer small{font-size:10px;max-width:100px}
+ #receipt .timer::before,#lookupResult .timer::before{inset:8px}
+ #receipt dl,#lookupResult dl{gap:8px;font-size:13px;margin:10px 0}
+ #receipt #timerHint,#lookupResult #timerHint{font-size:12px;margin:8px 0}
+ #receipt .wide,#lookupResult .wide{font-size:14px;min-height:44px;padding:10px}
+ .session #arrivalPanel{padding:14px}.session #arrivalPanel p{margin:7px 0}
+ .report-brand img{width:45px;height:55px}.report-brand h2{font-size:18px}
+}
+@media print{body[data-mode="admin"] .report-brand img{width:48px;height:58px}body[data-mode="admin"] .report-summary{border:1px solid #ddd}body[data-mode="admin"] #filterError{display:none!important}body[data-mode="admin"] .status-cell .badge{padding:0;background:transparent;color:#222}}
