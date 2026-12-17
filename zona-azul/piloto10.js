@@ -9,6 +9,7 @@ const $=id=>document.getElementById(id),mode=document.body.dataset.mode;
 const ref=(name,id)=>doc(db,'za10_'+name,id),col=name=>collection(db,'za10_'+name);
 const configRef=ref('config','piloto');
 let role=null, enabled=false, busy=false, epoch=0, record=null, anchor=null, fiscalChecked=null, lastStatus=null, currentUser=null;
+let driverView=0,driverRefresh=null;
 let audio=null,adminAccounts=[],adminRows=[],adminAudits=[],adminNames=new Map(),reportRows=[],reportAt=0,adminRefreshAt=0;
 const TIMER_KEY='za11-pilot-local-timer';
 function clearGuideTimer(){try{sessionStorage.removeItem(TIMER_KEY)}catch{}}
@@ -17,23 +18,35 @@ function notice(msg,type=''){ $('notice').textContent=msg;$('notice').className=
 function message(e){const code=e?.code||'';if(code==='permission-denied')return 'Permissão negada: confirme se o piloto está ativo, sua conta autorizada e as regras v10 publicadas. Uma placa já registrada não pode ser renovada.';if(code==='auth/invalid-credential'||code==='auth/wrong-password'||code==='auth/user-not-found'||code==='auth/invalid-login-credentials')return 'E-mail ou senha inválidos.';if(code==='auth/network-request-failed'||code==='unavailable')return 'Sem conexão com o servidor. Nenhum novo registro ou consulta foi confirmado.';if(code==='auth/unauthorized-domain')return 'Este domínio ainda não foi autorizado no Firebase Authentication.';return e?.message||'Operação não concluída. Tente novamente.'}
 function online(){if(!navigator.onLine)throw Error('Conecte-se à internet. Registro e fiscalização exigem servidor.')}
 function requireSession(){online();if(!currentUser||auth.currentUser?.uid!==currentUser.uid||!permission(role,mode))throw Error('Sessão não autorizada. Entre novamente.');return currentUser.uid}
-function clearResult(){cancelOcr();record=null;anchor=null;fiscalChecked=null;lastStatus=null;if($('receipt'))$('receipt').hidden=true;if($('lookupResult'))$('lookupResult').hidden=true;if($('arrivalPanel'))$('arrivalPanel').hidden=false;if($('lookupPanel'))$('lookupPanel').hidden=false;if(mode==='driver')clearGuideTimer()}
+function clearResult(){driverView++;cancelOcr();record=null;anchor=null;fiscalChecked=null;lastStatus=null;if($('receipt'))$('receipt').hidden=true;if($('lookupResult'))$('lookupResult').hidden=true;if($('arrivalPanel'))$('arrivalPanel').hidden=false;if($('lookupPanel'))$('lookupPanel').hidden=false;if(mode==='driver')clearGuideTimer()}
 function reset(){role=null;enabled=false;clearResult();$('app').hidden=true;if($('roleForm'))$('roleForm').reset();if($('roles'))$('roles').replaceChildren();if($('audit'))$('audit').replaceChildren();if($('plate'))$('plate').value='';adminAccounts=[];adminRows=[];adminAudits=[];adminNames=new Map();reportRows=[];reportAt=0;if($('recordsBody'))$('recordsBody').replaceChildren();if($('agentStats'))$('agentStats').replaceChildren();if($('autoRefresh'))$('autoRefresh').checked=false}
 function controls(disabled){for(const el of document.querySelectorAll('#app button, #app input, #app select, #enter'))el.disabled=disabled;if(!disabled&&$('declare'))$('declare').disabled=!record||record.declared!==null||!navigator.onLine;if(!disabled&&$('togglePilot'))$('togglePilot').disabled=role!=='admin';if(!disabled&&mode==='admin'&&$('filterError')&&!$('filterError').hidden){$('exportExcel').disabled=$('exportPdf').disabled=true}}
-async function action(fn){if(busy)return;busy=true;controls(true);const generation=epoch;try{await fn(generation)}catch(e){if(generation===epoch)notice(message(e),'error');console.warn('Zona Azul piloto:',e?.code||e?.message)}finally{busy=false;controls(false)}}
+async function action(fn){if(busy)return;if(mode==='driver')driverView++;busy=true;controls(true);const generation=epoch;try{await fn(generation)}catch(e){if(generation===epoch)notice(message(e),'error');console.warn('Zona Azul piloto:',e?.code||e?.message)}finally{busy=false;controls(false)}}
 function guard(g){if(g!==epoch||auth.currentUser?.uid!==currentUser?.uid)throw Error('Sessão alterada.')}
 function inputPlate(){const p=normalizePlate($('plate').value);$('plate').value=p;if(!testPlate(p))throw Error('Use somente placa de teste: TST0001 ou TST0A01. Não utilize placas reais.');return p}
 function asRecord(snap){const d=snap.data();if(!snap.exists()||!d?.inicio?.toMillis)throw Error('Registro não confirmado pelo servidor.');return {plate:d.placa,block:d.quadra,start:d.inicio.toMillis(),declared:d.declaradoEm?.toMillis?.()??null}}
 function clockAt(ms){if(!Number.isFinite(ms))throw Error('Horário do servidor indisponível.');anchor={server:ms,mono:performance.now()}}
 function now(){return anchor?anchor.server+Math.max(0,performance.now()-anchor.mono):NaN}
-async function syncClock(uid,g){
+async function syncClock(uid,g,stillCurrent=()=>true){
  const r=ref('relogio',uid);
  await setDoc(r,{quando:serverTimestamp()});
- const s=await getDocFromServer(r);guard(g);clockAt(s.data()?.quando?.toMillis());return now();
+ const s=await getDocFromServer(r);guard(g);if(!stillCurrent())return NaN;clockAt(s.data()?.quando?.toMillis());return now();
 }
 function storageKey(uid){return 'za10-teste-ultima-'+uid}
 function remember(uid,plate){try{localStorage.setItem(storageKey(uid),plate)}catch{}}
 function remembered(uid){try{const p=localStorage.getItem(storageKey(uid));return testPlate(p)?p:''}catch{return ''}}
+function formKey(uid){return 'za14-teste-formulario-'+uid}
+function preferForm(uid,on){try{if(on)sessionStorage.setItem(formKey(uid),'1');else sessionStorage.removeItem(formKey(uid))}catch{}}
+function wantsForm(uid){try{return sessionStorage.getItem(formKey(uid))==='1'}catch{return false}}
+function refreshLastButton(uid){const p=remembered(uid),b=$('lastRecord');if(b){b.hidden=!p;b.textContent=p?'Ver último registro ('+p+')':'Ver último registro'}}
+function openArrival(uid,scroll=true){
+ clearResult();preferForm(uid,true);$('plate').value='';$('block').value='';
+ const q=new URLSearchParams(location.search);const block=q.get('quadra');
+ $('quadraHint').hidden=true;
+ if(!q.has('placa')&&/^[A-Z]$/.test(block||'')){$('block').value=block;$('quadraHint').hidden=false;$('quadraHint').textContent='Quadra indicada no guia: '+block+'. Confirme antes de registrar.'}
+ $('ocrStatus').textContent='Pronto para ler outro cartão fictício TST.';suggestBlock(epoch);refreshLastButton(uid);
+ $('arrivalPanel').scrollIntoView({block:'start',behavior:'auto'});if(scroll)$('plate').focus?.({preventScroll:true})
+}
 function updateSound(){if(!$('sound'))return;const on=audio?.state==='running';$('sound').textContent=on?'Desativar avisos sonoros':'Ativar avisos sonoros';$('sound').setAttribute?.('aria-pressed',String(on))}
 async function toggleSound(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw Error('Som não disponível');if(!audio){audio=new AC();audio.onstatechange=updateSound}if(audio.state==='running'){await audio.suspend();notice('Avisos sonoros desativados.')}else{await audio.resume();if(audio.state!=='running')throw Error('Som não disponível');beep();notice('Avisos ativos enquanto esta página estiver aberta.','ok')}}catch{notice('Som indisponível neste navegador. A contagem visual continua.','error')}finally{updateSound()}}
 function beep(){try{if(audio?.state==='running'){const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=720;g.gain.setValueAtTime(.08,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.28);o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+.3)}}catch{}}
@@ -57,11 +70,25 @@ function tick(){
  if(!fiscal&&lastStatus!==null&&lastStatus!==t.status)beep();
  lastStatus=t.status;
 }
-function showDriver(r,uid){const first=$('receipt').hidden;record=r;lastStatus=null;remember(uid,r.plate);$('arrivalPanel').hidden=true;$('plate').value=r.plate;$('block').value=r.block;$('receiptPlate').textContent=r.plate;fillDetails(r);$('receipt').hidden=false;$('declare').disabled=busy||r.declared!==null||!navigator.onLine;tick();shareGuideTimer();const params=new URLSearchParams(location.search);$('nearbyLink').href='./?piloto=1'+(params.get('placa')&&/^ZA-[0-9]{3,6}$/.test(params.get('placa'))?'&placa='+encodeURIComponent(params.get('placa')):'&quadra='+encodeURIComponent(r.block));if(first)$('receipt').scrollIntoView({block:'start',behavior:'auto'})}
-async function recover(uid,p,g,quiet=false){
- const snap=await getDocFromServer(ref('registros',p));guard(g);const r=asRecord(snap);
+function showDriver(r,uid){const first=$('receipt').hidden;record=r;lastStatus=null;remember(uid,r.plate);preferForm(uid,false);refreshLastButton(uid);
+ const urlParams=new URLSearchParams(location.search);if(urlParams.has('novo')){urlParams.delete('novo');try{window.history?.replaceState(null,'','./estacionar.html'+(urlParams.size?'?'+urlParams.toString():''))}catch{}}
+ cancelOcr();$('arrivalPanel').hidden=true;$('plate').value=r.plate;$('block').value=r.block;$('receiptPlate').textContent=r.plate;fillDetails(r);$('receipt').hidden=false;$('declare').disabled=busy||r.declared!==null||!navigator.onLine;tick();shareGuideTimer();const params=new URLSearchParams(location.search);$('nearbyLink').href='./?piloto=1'+(params.get('placa')&&/^ZA-[0-9]{3,6}$/.test(params.get('placa'))?'&placa='+encodeURIComponent(params.get('placa')):'&quadra='+encodeURIComponent(r.block));if(first)$('receipt').scrollIntoView({block:'start',behavior:'auto'})}
+async function recover(uid,p,g,quiet=false,kind='manual'){
+ const view=driverView,initial=$('plate').value;
+ const stillCurrent=()=>g===epoch&&view===driverView&&(kind!=='auto'||(!busy&&!ocrJob&&$('plate').value===initial));
+ const snap=await getDocFromServer(ref('registros',p));guard(g);if(!stillCurrent())return false;const r=asRecord(snap);
  if(snap.data().uid!==uid)throw Error('Este registro não pertence à sua conta.');
- await syncClock(uid,g);showDriver(r,uid);if(!quiet)notice('Registro de teste recuperado.','ok')
+ await syncClock(uid,g,stillCurrent);if(!stillCurrent())return false;
+ if(kind==='auto'&&timeState(r.start,now()).remaining===0){
+  openArrival(uid,false);notice('Último registro '+p+' com prazo encerrado. Informe outra placa fictícia ou consulte o último registro.');return false
+ }
+ showDriver(r,uid);if(!quiet)notice('Registro de teste recuperado.','ok');return true
+}
+function refreshDriver(){
+ if(mode!=='driver'||!record||!anchor||busy||!navigator.onLine||!currentUser||timeState(record.start,now()).remaining===0)return;
+ if(driverRefresh?.view===driverView)return;
+ const job={view:driverView,g:epoch};driverRefresh=job;
+ recover(currentUser.uid,record.plate,epoch,true,'refresh').catch(e=>{if(job.view===driverView&&job.g===epoch)notice(message(e),'error')}).finally(()=>{if(driverRefresh===job)driverRefresh=null});
 }
 async function activeConfig(){const s=await getDocFromServer(configRef);return s.exists()&&s.data().ativo===true}
 async function authorize(user,g){
@@ -76,7 +103,11 @@ async function authorize(user,g){
   if(mode!=='admin'&&!enabled){notice('Treinamento desativado pela gestão. Solicite ativação à SEMOB.','error');return}
   $('app').hidden=false;notice('Conta autorizada • treinamento restrito.','ok');controls(busy);
   if(mode==='admin'){await loadAdmin(g);return}
-  if(mode==='driver'){suggestBlock(g);const p=remembered(user.uid);if(p){$('plate').value=p;try{await recover(user.uid,p,g,true)}catch{/* apenas novo registro manual ou recuperação explícita */}}}
+  if(mode==='driver'){
+   const p=remembered(user.uid);refreshLastButton(user.uid);
+   if(new URLSearchParams(location.search).get('novo')==='1'||wantsForm(user.uid)){openArrival(user.uid,false);notice('Informe uma placa fictícia para o novo teste.');return}
+   suggestBlock(g);if(p){try{await recover(user.uid,p,g,true,'auto')}catch{/* formulário permanece aberto; recuperação manual disponível */}}
+  }
  }catch(e){if(g===epoch){$('app').hidden=true;notice(message(e),'error')}}
 }
 $('loginForm').onsubmit=e=>{e.preventDefault();action(async()=>{online();await signInWithEmailAndPassword(auth,$('email').value.trim(),$('password').value);$('password').value=''})};
@@ -87,7 +118,8 @@ let ocrJob=null;
 function cancelOcr(msg=''){if(ocrJob){const job=ocrJob;ocrJob=null;clearTimeout(job.timer);window.removeEventListener?.('message',job.handler);job.frame.remove?.();if($('ocrCancel'))$('ocrCancel').hidden=true;if($('ocrOpen'))$('ocrOpen').disabled=false;if($('ocrExample'))$('ocrExample').disabled=false}if(msg&&$('ocrStatus'))$('ocrStatus').textContent=msg}
 function startOcr(file,example=false){
  if(!file||!file.type?.startsWith('image/')||file.size>12*1024*1024){$('ocrStatus').textContent='Escolha uma imagem de até 12 MB.';return}
- if(!$('app')||$('app').hidden||busy||!currentUser||!permission(role,mode))return;
+ if(!$('app')||$('app').hidden||busy||!currentUser||!permission(role,mode)||(mode==='driver'&&$('arrivalPanel').hidden))return;
+ if(mode==='driver')driverView++;
  cancelOcr();const initial=$('plate').value,g=epoch,frame=document.createElement('iframe');frame.hidden=true;frame.referrerPolicy='no-referrer';frame.setAttribute('sandbox','allow-scripts');frame.setAttribute('title','Motor OCR isolado');frame.src='./piloto-ocr.html?v=13';
  $('ocrStatus').textContent='Preparando leitura local…';$('ocrCancel').hidden=false;$('ocrOpen').disabled=true;if($('ocrExample'))$('ocrExample').disabled=true;
  const handler=e=>{
@@ -106,10 +138,11 @@ function startOcr(file,example=false){
  document.body.append(frame);
 }
 if(mode==='driver'||mode==='fiscal'){
- $('ocrOpen').onclick=()=>{if(!busy)$('ocrFile').click()};
+ $('ocrOpen').onclick=()=>{if(!busy){if(mode==='driver')driverView++;$('ocrFile').click()}};
  $('ocrFile').onchange=()=>{const file=$('ocrFile').files?.[0];$('ocrFile').value='';if(file)startOcr(file)};
  $('ocrExample').onclick=async()=>{
-  if(busy||ocrJob||!currentUser||$('app').hidden||!permission(role,mode))return;
+  if(busy||ocrJob||!currentUser||$('app').hidden||!permission(role,mode)||(mode==='driver'&&$('arrivalPanel').hidden))return;
+  if(mode==='driver')driverView++;
   const g=epoch,button=$('ocrExample');button.disabled=true;$('ocrStatus').textContent='Abrindo cartão fictício de referência…';
   try{const r=await fetch('./piloto-cartao-teste.png?v=13',{cache:'no-store',credentials:'omit'});if(!r.ok)throw Error('imagem');const file=await r.blob();if(g===epoch&&!ocrJob&&!busy)startOcr(file,true)}
   catch{if(g===epoch&&!ocrJob)$('ocrStatus').textContent='Não foi possível abrir o cartão digital. Confira a internet.'}
@@ -134,7 +167,10 @@ if(mode==='driver'){
  const prefill=new URLSearchParams(location.search);const q=prefill.get('quadra');if(!prefill.has('placa')&&q&&/^[A-Z]$/.test(q)){$('block').value=q;$('quadraHint').hidden=false;$('quadraHint').textContent='Quadra indicada no guia: '+q+'. Confirme antes de registrar.'}
  const refPlate=new URLSearchParams(location.search).get('placa');if(refPlate&&/^ZA-[0-9]{3,6}$/.test(refPlate))$('nearbyLink').href='./?piloto=1&placa='+encodeURIComponent(refPlate);
  $('nearbyLink').onclick=()=>{if(record&&anchor)shareGuideTimer();};
- $('otherRecord').onclick=()=>{if(busy)return;clearResult();notice('Informe outra placa fictícia ou recupere o registro anterior.');$('arrivalPanel').scrollIntoView({block:'start'});$('plate').focus?.()};
+ $('otherRecord').onclick=()=>{if(busy||!currentUser)return;openArrival(currentUser.uid);notice('Informe outra placa fictícia. O horário do registro anterior foi preservado.')};
+ $('lastRecord').onclick=()=>action(async g=>{const uid=requireSession(),p=remembered(uid);if(!p)throw Error('Nenhum registro anterior neste navegador.');clearResult();$('plate').value=p;await recover(uid,p,g)});
+ $('plate').oninput=()=>{if(!record)driverView++};
+ $('block').onchange=()=>{if(!record)driverView++};
  $('sound').onclick=toggleSound;
  $('arrivalForm').onsubmit=e=>{e.preventDefault();action(async g=>{
   const uid=requireSession(),p=inputPlate(),quadra=$('block').value;if(!/^[A-Z]$/.test(quadra))throw Error('Selecione a quadra declarada.');
@@ -237,8 +273,8 @@ if(mode==='admin'){
  $('clearRole').onclick=()=>$('roleForm').reset();
 }
 window.addEventListener('offline',()=>{if(mode==='fiscal'){clearResult();notice('Sem conexão: a fiscalização exige nova consulta ao servidor.','error')}else if(mode==='driver'){notice('Sem conexão: somente a contagem do registro já confirmado pode continuar.','error');if($('declare'))$('declare').disabled=true;tick()}else notice('Sem conexão. Não execute alterações até reconectar.','error')});
-window.addEventListener('online',()=>{if(mode==='driver'&&record&&!busy&&currentUser)action(async g=>{await recover(requireSession(),record.plate,g,true);notice('Registro atualizado no servidor.','ok')});else notice('Conexão restabelecida. Atualize ou faça uma nova consulta.')});
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;tick();if(mode==='driver'&&record&&!busy&&navigator.onLine)action(async g=>{await recover(requireSession(),record.plate,g,true)})});
+window.addEventListener('online',()=>{if(mode==='driver'&&record){controls(busy);refreshDriver();tick()}else notice('Conexão restabelecida. Atualize ou faça uma nova consulta.')});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;tick();refreshDriver()});
 setInterval(tick,500);
 try{await setPersistence(auth,browserSessionPersistence);onAuthStateChanged(auth,u=>{const g=++epoch;authorize(u,g)})}catch(e){notice(message(e),'error');$('login').hidden=true}
 

@@ -62,3 +62,10 @@ O projeto de emulador é exclusivamente **demo-zona-azul-v10**, não o projeto r
 - Até três tentativas de reconhecimento (recorte central com contraste, imagem integral com contraste e imagem integral original), redimensionamento e margens; resultado conflitante não preenche o campo. Foto permanece em memória no iframe isolado.
 - Mensagens específicas para múltiplos candidatos, imagem inválida e indisponibilidade; tempo máximo de 90 s. Cartão sintético de alto contraste disponível em piloto-cartao-teste.html (TST-0A03, hífen visual removido na leitura). Botão de autoteste digital lê a imagem padrão sem câmera e sem preencher o campo ou registrar chegada.
 - Testes: executar `node tests/piloto-ocr-v13.test.mjs` além dos testes V12. O cartão foi também reconhecido pelo Tesseract CLI local; a câmera/WASM no aparelho ainda precisa ser validada. Não há alteração nas regras de segurança ou autorização do piloto.
+
+### V14 — sair do recibo e iniciar outro teste
+
+- Ao abrir a página de chegada, somente um registro ainda dentro do prazo é retomado automaticamente; se estiver encerrado, o formulário de nova chegada aparece e o último registro continua consultável pelo botão "Ver último registro".
+- O botão "+ Novo registro de teste" aparece no início do recibo. Limpa somente o formulário/apresentação local, preserva os registros e horários no servidor e mantém a escolha do formulário durante a sessão, inclusive ao recarregar. A rota `estacionar.html?novo=1` abre diretamente esse formulário.
+- Atualizações de retorno à página ou reconexão não bloqueiam a escolha do formulário, e respostas atrasadas não podem reabrir o recibo anterior. Uma consulta explícita pode mostrar um recibo encerrado.
+- Testes de interface simulada cobrem mudança de tela durante atualização pendente, recarga, prazo encerrado, recuperação explícita, registro de outra placa e bloqueio de reinício da anterior. A câmera e o comportamento no navegador móvel ainda dependem de teste no aparelho. Sem alteração nas regras do Firestore.
