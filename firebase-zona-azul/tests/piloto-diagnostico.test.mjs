@@ -1,10 +1,11 @@
 // Diagnóstico somente no emulador local. Não modifica as regras do projeto real.
 import {readFile,writeFile} from 'node:fs/promises';
 import {initializeTestEnvironment,assertSucceeds,assertFails} from '@firebase/rules-unit-testing';
-import {doc,collection,setDoc,getDocFromServer,serverTimestamp,writeBatch} from 'firebase/firestore';
+import {doc,collection,setDoc,getDocFromServer,serverTimestamp,writeBatch,runTransaction} from 'firebase/firestore';
 const PROJECT='demo-zona-azul-v10',host=process.env.FIRESTORE_EMULATOR_HOST;
 if(!host||!/^((127\.0\.0\.1)|(localhost)):\d+$/.test(host)) throw Error('Execute somente no emulador local.');
-const base=await readFile(new URL('../firestore.rules',import.meta.url),'utf8');
+// Git no Windows pode converter LF para CRLF; o diagnóstico compara texto normalizado.
+const base=(await readFile(new URL('../firestore.rules',import.meta.url),'utf8')).replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
 const oldRule=`      return consulta != null && consulta.data.placa == placa
         && consulta.data.quando is timestamp
         && consulta.data.quando <= request.time
@@ -48,6 +49,7 @@ try{
  const sdk=await attempt('SDK mesma sessão',async()=> (await getDocFromServer(r(f,'registros',plate))).exists());
  const fresh=await attempt('SDK nova sessão mesmo UID',async()=> (await getDocFromServer(r(ctx(agent),'registros',plate))).exists());
  await attempt('SDK nova sessão sem autorização para outra placa',async()=> (await getDocFromServer(r(ctx(agent),'registros','TST0A02'))).exists());
+ await attempt('SDK transação somente leitura',async()=> runTransaction(f,async tx=>(await tx.get(r(f,'registros',plate))).exists()));
  await attempt('REST GET autenticado, apenas emulador',async()=>{
    const {createMockUserToken}=await import('@firebase/util');
    const token=createMockUserToken({sub:agent,user_id:agent},PROJECT);
