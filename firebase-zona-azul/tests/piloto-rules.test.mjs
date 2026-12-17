@@ -2,8 +2,8 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {initializeTestEnvironment,assertSucceeds,assertFails} from '@firebase/rules-unit-testing';
-import {doc,collection,setDoc,getDocFromServer,getDocsFromServer,updateDoc,serverTimestamp,writeBatch,deleteDoc,Timestamp} from 'firebase/firestore';
-if(!process.env.FIRESTORE_EMULATOR_HOST)throw Error('Emulador obrigatório; não conecte ao Firebase real.');
+import {doc,collection,setDoc,getDocFromServer,getDocsFromServer,updateDoc,serverTimestamp,writeBatch,deleteDoc,Timestamp,runTransaction} from 'firebase/firestore';
+if(!/^(127\.0\.0\.1|localhost):\d+$/.test(process.env.FIRESTORE_EMULATOR_HOST||''))throw Error('Emulador obrigatório; não conecte ao Firebase real.');
 const env=await initializeTestEnvironment({projectId:'demo-zona-azul-v10',firestore:{rules:await readFile(new URL('../firestore.rules',import.meta.url),'utf8')}});
 const ADMIN='7q5Yr7bR2Fdsrq2NrDVOO0yL0eo1',driver='driver-test',agent='agent-test';
 const db=u=>u?env.authenticatedContext(u).firestore():env.unauthenticatedContext().firestore();
@@ -12,6 +12,13 @@ const r=(b,k,id)=>doc(b,'za10_'+k,id),cfg=b=>r(b,'config','piloto');
 const role=(uid,perfil,ativo=true)=>setDoc(r(a,'usuarios',uid),{nome:uid,perfil,ativo,atualizadoEm:serverTimestamp(),atualizadoPor:ADMIN});
 const toggle=ativo=>setDoc(cfg(a),{ativo,atualizadoEm:serverTimestamp(),atualizadoPor:ADMIN});
 const rec=(uid,placa,extra={})=>({placa,uid,quadra:'A',inicio:serverTimestamp(),declaradoEm:null,...extra});
+// Exercita a mesma leitura transacional do módulo real, inclusive para uma placa inexistente.
+const fiscalGet=(b,plate)=>runTransaction(b,tx=>tx.get(r(b,'registros',plate)));
+const auditedGet=(b,uid,plate,auditId)=>runTransaction(b,async tx=>{
+ const grant=(await tx.get(r(b,'consultas',uid))).data();
+ assert.equal(grant?.placa,plate);assert.equal(grant?.auditoriaId,auditId);
+ return tx.get(r(b,'registros',plate));
+});
 function lookup(b,uid,plate){const log=doc(collection(b,'za10_auditoria')),batch=writeBatch(b);batch.set(log,{uid,placa:plate,quando:serverTimestamp()});batch.set(r(b,'consultas',uid),{placa:plate,quando:serverTimestamp(),auditoriaId:log.id});return {promise:batch.commit(),id:log.id}}
 try{
  await env.clearFirestore();
@@ -30,7 +37,7 @@ try{
  await assertFails(deleteDoc(r(d,'registros','TST0A01')));
  await assertSucceeds(getDocFromServer(r(d,'registros','TST0A01')));
  await assertFails(getDocFromServer(r(pub,'registros','TST0A01')));
- await assertFails(getDocFromServer(r(f,'registros','TST0A01')));
+ await assertFails(fiscalGet(f,'TST0A01'));
  await assertFails(getDocsFromServer(collection(f,'za10_registros')));
  await assertFails(getDocsFromServer(collection(d,'za10_registros')));
  await assertFails(setDoc(r(f,'consultas',agent),{placa:'TST0A01',quando:serverTimestamp(),auditoriaId:'12345678901234567890'}));
@@ -40,34 +47,42 @@ try{
  const grant=await assertSucceeds(getDocFromServer(r(f,'consultas',agent)));
  assert.equal(grant.data().placa,'TST0A01');assert.equal(grant.data().auditoriaId,first.id);
  console.log('ETAPA: autorização confirmada no servidor, consultar registro existente');
- assert((await assertSucceeds(getDocFromServer(r(f,'registros','TST0A01')))).exists());
+ assert((await assertSucceeds(auditedGet(f,agent,'TST0A01',first.id))).exists());
  console.log('ETAPA: registro existente consultado; conferir acesso a outra placa e imutabilidade');
- await assertFails(getDocFromServer(r(f,'registros','TST0A02')));
+ await assertFails(fiscalGet(f,'TST0A02'));
  await assertFails(updateDoc(r(f,'auditoria',first.id),{placa:'TST0A02'}));
  await assertFails(deleteDoc(r(a,'auditoria',first.id)));
  console.log('ETAPA: consultar placa inexistente com nova autorização auditada');
  const missing=lookup(f,agent,'TST0A02');await assertSucceeds(missing.promise);
  const grantMissing=await assertSucceeds(getDocFromServer(r(f,'consultas',agent)));
  assert.equal(grantMissing.data().placa,'TST0A02');assert.equal(grantMissing.data().auditoriaId,missing.id);
- assert(!(await assertSucceeds(getDocFromServer(r(f,'registros','TST0A02')))).exists());
+ assert(!(await assertSucceeds(auditedGet(f,agent,'TST0A02',missing.id))).exists());
+ await assertFails(fiscalGet(f,'TST0A01'));
  console.log('ETAPA: conferir expiração e data futura da autorização');
  await env.withSecurityRulesDisabled(async context=>{
    await setDoc(r(context.firestore(),'consultas',agent),{placa:'TST0A01',quando:Timestamp.fromMillis(Date.now()-180000),auditoriaId:first.id});
  });
- await assertFails(getDocFromServer(r(f,'registros','TST0A01')));
+ await assertFails(fiscalGet(f,'TST0A01'));
  await env.withSecurityRulesDisabled(async context=>{
    await setDoc(r(context.firestore(),'consultas',agent),{placa:'TST0A01',quando:Timestamp.fromMillis(Date.now()+180000),auditoriaId:first.id});
  });
- await assertFails(getDocFromServer(r(f,'registros','TST0A01')));
+ await assertFails(fiscalGet(f,'TST0A01'));
  console.log('ETAPA: declaração, acesso administrativo, revogação e desligamento');
  await assertSucceeds(updateDoc(r(d,'registros','TST0A01'),{declaradoEm:serverTimestamp()}));
  await assertFails(updateDoc(r(d,'registros','TST0A01'),{declaradoEm:serverTimestamp()}));
  await assertSucceeds(getDocsFromServer(collection(a,'za10_registros')));
  await assertSucceeds(getDocsFromServer(collection(a,'za10_auditoria')));
  await assertFails(getDocsFromServer(collection(f,'za10_auditoria')));
+ const revoked=lookup(f,agent,'TST0A01');await assertSucceeds(revoked.promise);
+ assert((await assertSucceeds(auditedGet(f,agent,'TST0A01',revoked.id))).exists());
  await assertSucceeds(role(agent,'fiscal',false));
+ await assertFails(fiscalGet(f,'TST0A01'));
  await assertFails(lookup(f,agent,'TST0A01').promise);
+ await assertSucceeds(role(agent,'fiscal',true));
+ const beforeOff=lookup(f,agent,'TST0A01');await assertSucceeds(beforeOff.promise);
+ assert((await assertSucceeds(auditedGet(f,agent,'TST0A01',beforeOff.id))).exists());
  await assertSucceeds(toggle(false));
+ await assertFails(fiscalGet(f,'TST0A01'));
  await assertFails(setDoc(r(d,'registros','TST0A03'),rec(driver,'TST0A03')));
  await assertFails(getDocFromServer(r(d,'registros','TST0A01')));
  await assertSucceeds(getDocsFromServer(collection(a,'za10_registros')));

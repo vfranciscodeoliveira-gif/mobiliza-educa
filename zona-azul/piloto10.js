@@ -1,6 +1,6 @@
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut,setPersistence,browserSessionPersistence} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
-import {getFirestore,doc,collection,getDocFromServer,getDocsFromServer,setDoc,updateDoc,serverTimestamp,writeBatch,query,orderBy,limit} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
+import {getFirestore,doc,collection,getDocFromServer,getDocsFromServer,setDoc,updateDoc,serverTimestamp,writeBatch,query,orderBy,limit,runTransaction} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
 import {ADMIN,LIMIT_MS,normalizePlate,testPlate,permission,timeState,mmss,dateTime,zoneStats} from './piloto10-core.mjs?v=10';
 
 const config={apiKey:"AIzaSyDVvDxwl_JepiMgm_AqdC0ZQuO5a_uwMHg",authDomain:"zona-azul-digital.firebaseapp.com",projectId:"zona-azul-digital",storageBucket:"zona-azul-digital.firebasestorage.app",messagingSenderId:"393499153",appId:"1:393499153:web:3211efaa822f5a138d17b0"};
@@ -100,10 +100,15 @@ if(mode==='fiscal'){
   batch.set(auditRef,{uid,placa:p,quando:serverTimestamp()});
   batch.set(grantRef,{placa:p,quando:serverTimestamp(),auditoriaId:auditRef.id});
   await batch.commit();guard(g);
-  const grant=await getDocFromServer(grantRef);guard(g);
-  if(grant.data()?.auditoriaId!==auditRef.id)throw Error('Outra consulta foi realizada com esta conta. Consulte novamente.');
-  fiscalChecked=grant.data()?.quando?.toMillis();clockAt(fiscalChecked);
-  const s=await getDocFromServer(ref('registros',p));guard(g);
+  // A leitura por transação evita reutilizar o timestamp anterior do listener do SDK.
+  // A autorização e o registro são lidos na mesma transação, sem nenhuma gravação.
+  const {grant,s}=await runTransaction(db,async tx=>{
+   const grant=(await tx.get(grantRef)).data();
+   if(grant?.auditoriaId!==auditRef.id||grant?.placa!==p)throw Error('Outra consulta foi realizada com esta conta. Consulte novamente.');
+   const s=await tx.get(ref('registros',p));
+   return {grant,s};
+  });guard(g);online();
+  fiscalChecked=grant.quando?.toMillis();clockAt(fiscalChecked);
   $('resultPlate').textContent=p;$('checkedAt').textContent='Consulta auditada em '+dateTime(fiscalChecked)+' • horário do servidor.';
   $('resultDetails').hidden=!s.exists();$('lookupResult').hidden=false;
   if(s.exists()){record=asRecord(s);fillDetails(record);$('elapsed').textContent=mmss(Math.max(0,fiscalChecked-record.start),false);tick()}
