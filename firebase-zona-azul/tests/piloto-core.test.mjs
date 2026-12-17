@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {normalizePlate,testPlate,permission,timeState,mmss,zoneStats,LIMIT_MS} from '../../zona-azul/piloto10-core.mjs';
+assert.equal(normalizePlate(' tst-0a01 '),'TST0A01');
+for(const p of ['TST0001','TST0A01','tst-9z99'])assert(testPlate(p));
+for(const p of ['ABC1234','TST000','TST0A011','TSTAA11','TST/1234','TST0Ä01'])assert(!testPlate(p));
+assert(permission('admin','driver')&&permission('admin','fiscal')&&permission('admin','admin'));
+assert(permission('fiscal','fiscal')&&!permission('fiscal','driver')&&!permission('fiscal','admin'));
+assert(permission('motorista-teste','driver')&&!permission('motorista-teste','fiscal'));assert(!permission(null,'driver'));
+const start=1710000000000;
+assert.equal(timeState(start,start).remaining,LIMIT_MS);
+assert.equal(timeState(start,start+600000).status,'warn');
+assert.equal(timeState(start,start+780000).status,'urgent');
+assert.equal(timeState(start,start+LIMIT_MS).status,'expired');
+assert.equal(timeState(start,start+1000000).remaining,0);
+assert.equal(mmss(900000),'15:00');assert.equal(mmss(1),'00:01');assert.equal(mmss(1001,false),'00:01');
+assert.deepEqual(zoneStats([{block:'A',start,declared:null},{block:'A',start:start-1000000,declared:1},{block:'Z',start,declared:null}],start),{active:2,expired:1,declared:1,total:3,blocks:{A:2,Z:1}});
+console.log('PASS: formatos de teste, perfis, cronômetro, limites e estatísticas.');

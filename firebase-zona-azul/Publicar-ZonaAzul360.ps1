@@ -36,7 +36,7 @@ Copy-Item (Join-Path $public 'gestao-placas.html') (Join-Path $public 'gestao.ht
 $pontos = Get-Content (Join-Path $public 'pontos.json') -Raw | ConvertFrom-Json
 if (@($pontos.pontos).Count -ne 45) { throw 'Base original deve conter 45 pontos.' }
 if (@($pontos.pontos | Where-Object {$null -eq $_.lat -or $null -eq $_.lng}).Count -ne 0) { throw 'Existem pontos sem coordenadas.' }
-$config = @{hosting=@{target='zonaazulprudente';public='public';ignore=@('firebase.json','**/.*','**/node_modules/**');headers=@(@{source='/sw.js';headers=@(@{key='Cache-Control';value='no-cache'})},@{source='/';headers=@(@{key='Cache-Control';value='no-cache'})},@{source='**/*.html';headers=@(@{key='Cache-Control';value='no-cache'})})}} | ConvertTo-Json -Depth 10
+$config = @{hosting=@{target='zonaazulprudente';public='public';ignore=@('firebase.json','**/.*','**/node_modules/**');headers=@(@{source='/sw.js';headers=@(@{key='Cache-Control';value='no-cache'})},@{source='/';headers=@(@{key='Cache-Control';value='no-cache'})},@{source='**/*.html';headers=@(@{key='Cache-Control';value='no-cache'})},@{source='/piloto10.js';headers=@(@{key='Cache-Control';value='no-store'})},@{source='/piloto10-core.mjs';headers=@(@{key='Cache-Control';value='no-store'})},@{source='/piloto10.css';headers=@(@{key='Cache-Control';value='no-cache'})})}} | ConvertTo-Json -Depth 10
 [IO.File]::WriteAllText((Join-Path $stage 'firebase.json'),$config,$utf8)
 Write-Host '45 pontos conferidos. Destino exclusivo: https://zonaazulprudente.web.app'
 if ((Read-Host 'Digite PUBLICAR para continuar') -ne 'PUBLICAR') { Write-Host "Cancelado. Arquivos preparados em $stage"; return }
@@ -48,5 +48,6 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Falha na publicacao.' }
     Write-Host 'Publicado: https://zonaazulprudente.web.app/'
     Write-Host 'Gestao: https://zonaazulprudente.web.app/gestao.html'
+    Write-Host 'Piloto v10 (restrito, desativado por padrao): https://zonaazulprudente.web.app/piloto.html'
     Write-Host 'As regras do Firestore devem ser publicadas separadamente no console.'
 } finally { Pop-Location }

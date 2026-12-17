@@ -38,6 +38,112 @@ service cloud.firestore {
         && request.resource.data.revision is int
         && request.resource.data.quando == request.time;
     }
+
+    // Zona Azul 360 v10: ambiente exclusivamente de treinamento.
+    // Nenhuma regra concede acesso público ao registro de veículos.
+    function za10Role(role) {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/za10_usuarios/$(request.auth.uid))
+        && get(/databases/$(database)/documents/za10_usuarios/$(request.auth.uid)).data.ativo == true
+        && get(/databases/$(database)/documents/za10_usuarios/$(request.auth.uid)).data.perfil == role;
+    }
+    function za10Motorista() { return admin() || za10Role('motorista-teste'); }
+    function za10Fiscal() { return admin() || za10Role('fiscal'); }
+    function za10Equipe() { return za10Motorista() || za10Fiscal(); }
+    function za10Ativo() {
+      return exists(/databases/$(database)/documents/za10_config/piloto)
+        && get(/databases/$(database)/documents/za10_config/piloto).data.ativo == true;
+    }
+    function za10PlacaTeste(placa) {
+      return placa is string && placa.matches('TST[0-9]([0-9]|[A-Z])[0-9]{2}');
+    }
+    function za10PerfilValido() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['nome','perfil','ativo','atualizadoEm','atualizadoPor'])
+        && d.keys().hasAll(['nome','perfil','ativo','atualizadoEm','atualizadoPor'])
+        && d.nome is string && d.nome.size() > 0 && d.nome.size() <= 100
+        && d.perfil in ['motorista-teste','fiscal'] && d.ativo is bool
+        && d.atualizadoEm == request.time && d.atualizadoPor == request.auth.uid;
+    }
+    match /za10_config/piloto {
+      allow get: if za10Equipe();
+      allow create, update: if admin()
+        && request.resource.data.keys().hasOnly(['ativo','atualizadoEm','atualizadoPor'])
+        && request.resource.data.keys().hasAll(['ativo','atualizadoEm','atualizadoPor'])
+        && request.resource.data.ativo is bool
+        && request.resource.data.atualizadoEm == request.time
+        && request.resource.data.atualizadoPor == request.auth.uid;
+    }
+    match /za10_usuarios/{uid} {
+      allow get: if admin() || (request.auth != null && uid == request.auth.uid);
+      allow list: if admin();
+      allow create, update: if admin() && uid != '7q5Yr7bR2Fdsrq2NrDVOO0yL0eo1'
+        && uid.matches('[A-Za-z0-9_-]{1,128}') && za10PerfilValido();
+    }
+    function za10ConsultaValida(placa) {
+      return exists(/databases/$(database)/documents/za10_consultas/$(request.auth.uid))
+        && get(/databases/$(database)/documents/za10_consultas/$(request.auth.uid)).data.placa == placa
+        && get(/databases/$(database)/documents/za10_consultas/$(request.auth.uid)).data.quando is timestamp
+        && get(/databases/$(database)/documents/za10_consultas/$(request.auth.uid)).data.quando <= request.time
+        && request.time < get(/databases/$(database)/documents/za10_consultas/$(request.auth.uid)).data.quando + duration.value(2, 'm');
+    }
+    match /za10_registros/{placa} {
+      // A consulta individual exige um registro de auditoria recente.
+      // O motorista só lê seu próprio registro (não pode enumerar placas).
+      allow get: if za10Ativo() && (
+        (za10Fiscal() && za10ConsultaValida(placa))
+        || (za10Motorista() && resource.data.uid == request.auth.uid));
+      allow list: if admin();
+      // Uma entrada por placa de teste durante todo o piloto; sem renovação ou retrodatação.
+      allow create: if za10Ativo() && za10Motorista() && za10PlacaTeste(placa)
+        && request.resource.data.keys().hasOnly(['placa','uid','quadra','inicio','declaradoEm'])
+        && request.resource.data.keys().hasAll(['placa','uid','quadra','inicio','declaradoEm'])
+        && request.resource.data.placa == placa && request.resource.data.uid == request.auth.uid
+        && request.resource.data.quadra is string && request.resource.data.quadra.matches('[A-Z]')
+        && request.resource.data.inicio == request.time && request.resource.data.declaradoEm == null;
+      allow update: if za10Ativo() && za10Motorista()
+        && resource.data.uid == request.auth.uid && resource.data.declaradoEm == null
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['declaradoEm'])
+        && request.resource.data.declaradoEm == request.time;
+    }
+    match /za10_relogio/{uid} {
+      allow get: if (admin() || (za10Ativo() && za10Equipe())) && uid == request.auth.uid;
+      allow create, update: if (admin() || (za10Ativo() && za10Equipe())) && uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['quando'])
+        && request.resource.data.keys().hasAll(['quando'])
+        && request.resource.data.quando == request.time;
+    }
+    function za10AuditoriaLigada(uid, id, placa) {
+      let a = getAfter(/databases/$(database)/documents/za10_auditoria/$(id)).data;
+      return !exists(/databases/$(database)/documents/za10_auditoria/$(id))
+        && a.uid == uid && a.placa == placa && a.quando == request.time;
+    }
+    match /za10_consultas/{uid} {
+      allow get: if za10Ativo() && za10Fiscal() && uid == request.auth.uid;
+      // Só abre a janela de leitura quando a auditoria é criada no mesmo lote atômico.
+      allow create, update: if za10Ativo() && za10Fiscal() && uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['placa','quando','auditoriaId'])
+        && request.resource.data.keys().hasAll(['placa','quando','auditoriaId'])
+        && za10PlacaTeste(request.resource.data.placa)
+        && request.resource.data.quando == request.time
+        && request.resource.data.auditoriaId is string
+        && request.resource.data.auditoriaId.matches('[A-Za-z0-9]{20}')
+        && za10AuditoriaLigada(uid,request.resource.data.auditoriaId,request.resource.data.placa);
+    }
+    function za10ConsultaLigada(id, placa) {
+      let c = getAfter(/databases/$(database)/documents/za10_consultas/$(request.auth.uid)).data;
+      return c.auditoriaId == id && c.placa == placa && c.quando == request.time;
+    }
+    match /za10_auditoria/{id} {
+      allow get, list: if admin();
+      allow create: if za10Ativo() && za10Fiscal() && id.matches('[A-Za-z0-9]{20}')
+        && request.resource.data.keys().hasOnly(['uid','placa','quando'])
+        && request.resource.data.keys().hasAll(['uid','placa','quando'])
+        && request.resource.data.uid == request.auth.uid
+        && za10PlacaTeste(request.resource.data.placa) && request.resource.data.quando == request.time
+        && za10ConsultaLigada(id,request.resource.data.placa);
+    }
+
     // Demais coleções continuam bloqueadas, como nas regras expiradas de 2022.
     match /{document=**} { allow read, write: if false; }
   }
